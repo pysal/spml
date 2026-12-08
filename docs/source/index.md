@@ -28,6 +28,7 @@ validation/ball_kfold
 validation/cell_stratified_kfold
 validation/cluster_stratified_kfold
 validation/hilbert_kfold
+validation/knndm_kfold
 validation/leave_ball_out
 validation/leave_cell_out
 validation/leave_cluster_out
