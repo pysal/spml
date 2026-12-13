@@ -393,7 +393,7 @@ class _BaseModel(BaseEstimator):
 
         if self.fixed:
             input_ids, indices_array = self.geometry.sindex.query(
-                geometry, predicate="dwithin", distance=self.bandwidth
+                geometry, predicate="dwithin", distance=bw
             )
             local_ids = self._local_models.index[indices_array.flatten()].to_numpy()
             distance = kernels.kernel(

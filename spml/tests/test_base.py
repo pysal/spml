@@ -2120,3 +2120,29 @@ def test_kernel_not_callable_or_string(sample_data):
     # Expect validation failure
     with pytest.raises(ValueError, match="kernel must"):
         clf.fit(X, y, geometry)
+
+
+def test_predict_fixed_bandwidth_override():
+    """Fixed-distance predict(bandwidth=...) uses the override for neighbor search."""
+    X = pd.DataFrame({"x": [-1, 0, 1, -1, 0, 1]})
+    y = pd.Series([1, -2, 1, 13, 10, 13])
+    g = gpd.GeoSeries(
+        gpd.points_from_xy([0, 1, 2, 10, 11, 12], [0] * 6),
+        crs="EPSG:3857",
+    )
+    model = BaseRegressor(
+        LinearRegression,
+        bandwidth=2.1,
+        fixed=True,
+        kernel="boxcar",
+        include_focal=True,
+        keep_models=True,
+        n_jobs=1,
+    ).fit(X, y, g)
+
+    probe = [1, 4]
+    pred_default = model.predict(X.iloc[probe], g.iloc[probe], bandwidth=None)
+    pred_wide = model.predict(X.iloc[probe], g.iloc[probe], bandwidth=10.5)
+
+    np.testing.assert_allclose(pred_default.to_numpy(), [0.0, 12.0])
+    np.testing.assert_allclose(pred_wide.to_numpy(), [4.8, 7.2])
