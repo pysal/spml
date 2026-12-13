@@ -139,6 +139,45 @@ def test_golden_section_search_basic(sample_data):  # noqa: F811
     assert len(search.scores_) <= search.max_iterations * 2
 
 
+@pytest.mark.parametrize("include_focal", [True, False])
+def test_adaptive_golden_section_coincident_points(include_focal):
+    """Both trial points truncate to 11, but either endpoint can be better."""
+    rng = np.random.default_rng(42)
+    x, y = rng.random((2, 30))
+    X = pd.DataFrame({"x": x})
+    target = pd.Series(x + rng.normal(0, 0.1, len(x)))
+    geometry = gpd.GeoSeries(gpd.points_from_xy(x, y), crs="EPSG:3857")
+    options = {
+        "model": GWLinearRegression,
+        "criterion": "rmse",
+        "include_focal": include_focal,
+        "min_bandwidth": 10,
+        "max_bandwidth": 13,
+        "n_jobs": 1,
+    }
+
+    search = BandwidthSearch(**options).fit(X, target, geometry)
+    grid = BandwidthSearch(**options, search_method="interval", interval=1).fit(
+        X, target, geometry
+    )
+
+    assert search.optimal_bandwidth_ == grid.optimal_bandwidth_
+    pd.testing.assert_frame_equal(search.metrics_.sort_index(), grid.metrics_)
+
+
+def test_adaptive_golden_section_excludes_focal(sample_regression_data):
+    """The default upper bound cannot use n neighbors without the focal point."""
+    X, y, geometry = sample_regression_data
+    search = BandwidthSearch(
+        GWLinearRegression,
+        include_focal=False,
+        min_bandwidth=len(X) - 3,
+        n_jobs=1,
+    ).fit(X, y, geometry)
+
+    assert set(search.scores_.index) == set(range(len(X) - 3, len(X)))
+
+
 @pytest.mark.parametrize("criterion", ["aic", "bic", "aicc"])
 def test_different_criteria(sample_data, criterion):  # noqa: F811
     """Test BandwidthSearch with different criteria."""

@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from math import ceil, floor
 from typing import Literal
 
 import geopandas as gpd
@@ -184,8 +185,11 @@ class BandwidthSearch:
         self.tolerance = tolerance
         self.metrics = metrics
         self.verbose = verbose
-        # Probe model type once at construction to know whether IC is valid.
-        self._supports_ic = model()._supports_ic
+        defaults = model()
+        self._supports_ic = defaults._supports_ic
+        self._include_focal = kwargs.get(
+            "include_focal", getattr(defaults, "include_focal", False)
+        )
 
     def fit(
         self, X: pd.DataFrame, y: pd.Series, geometry: gpd.GeoSeries
@@ -395,34 +399,35 @@ class BandwidthSearch:
         iters = 0
         scores: dict[float | int, float] = {}
         metrics = {}
+
+        def evaluate(bw: int | float) -> float:
+            if bw not in scores:
+                scores[bw], metrics[bw] = self._score(X=X, y=y, bw=bw)
+                if self.verbose:
+                    print(
+                        f"Bandwidth: {f'{bw:.2f}'.rstrip('0').rstrip('.')}, "
+                        f"score: {scores[bw]:.3f}"
+                    )
+            return scores[bw]
+
         while diff > tolerance and iters < self.max_iterations and a != np.inf:
             if not self.fixed:  # ensure we use int as possible bandwidth
                 b = int(b)
                 d = int(d)
-
-            if b in scores:
-                score_b = scores[b]
-            else:
-                score_b, metric_b = self._score(X=X, y=y, bw=b)
-                if self.verbose:
-                    print(
-                        f"Bandwidth: {f'{b:.2f}'.rstrip('0').rstrip('.')}, "
-                        f"score: {score_b:.3f}"
+                if b == d:
+                    # Comparing a score with itself would signal convergence.
+                    # Check the remaining feasible neighbor counts instead.
+                    limit = (
+                        len(self.geometry)
+                        if self._include_focal
+                        else len(self.geometry) - 1
                     )
-                scores[b] = score_b
-                metrics[b] = metric_b
+                    for bw in range(ceil(a), min(floor(c), limit) + 1):
+                        evaluate(bw)
+                    break
 
-            if d in scores:
-                score_d = scores[d]
-            else:
-                score_d, metric_d = self._score(X=X, y=y, bw=d)
-                if self.verbose:
-                    print(
-                        f"Bandwidth: {f'{d:.2f}'.rstrip('0').rstrip('.')}, "
-                        f"score: {score_d:.3f}"
-                    )
-                scores[d] = score_d
-                metrics[d] = metric_d
+            score_b = evaluate(b)
+            score_d = evaluate(d)
 
             if self.minimize:
                 if score_b <= score_d:
