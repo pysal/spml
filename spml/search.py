@@ -1,5 +1,4 @@
 from collections.abc import Callable
-from math import ceil, floor
 from typing import Literal
 
 import geopandas as gpd
@@ -395,65 +394,64 @@ class BandwidthSearch:
         b = a + delta * np.abs(c - a)
         d = c - delta * np.abs(c - a)
 
+        if not self.fixed:
+            # Keep the initial probes distinct if two neighbor counts are available.
+            limit = (
+                len(self.geometry) if self._include_focal else len(self.geometry) - 1
+            )
+            a = int(np.ceil(a))
+            b = max(a, int(b))
+            d = min(int(c), limit, max(int(d), b + 1))
+
         diff = 1.0e9
         iters = 0
         scores: dict[float | int, float] = {}
         metrics = {}
-
-        def evaluate(bw: int | float) -> float:
-            if bw not in scores:
-                scores[bw], metrics[bw] = self._score(X=X, y=y, bw=bw)
+        while diff > tolerance and iters < self.max_iterations and a != np.inf:
+            if b in scores:
+                score_b = scores[b]
+            else:
+                score_b, metric_b = self._score(X=X, y=y, bw=b)
                 if self.verbose:
                     print(
-                        f"Bandwidth: {f'{bw:.2f}'.rstrip('0').rstrip('.')}, "
-                        f"score: {scores[bw]:.3f}"
+                        f"Bandwidth: {f'{b:.2f}'.rstrip('0').rstrip('.')}, "
+                        f"score: {score_b:.3f}"
                     )
-            return scores[bw]
+                scores[b] = score_b
+                metrics[b] = metric_b
 
-        while diff > tolerance and iters < self.max_iterations and a != np.inf:
-            if not self.fixed:  # ensure we use int as possible bandwidth
-                b = int(b)
-                d = int(d)
-                if b == d:
-                    # Comparing a score with itself would signal convergence.
-                    # Check the remaining feasible neighbor counts instead.
-                    limit = (
-                        len(self.geometry)
-                        if self._include_focal
-                        else len(self.geometry) - 1
-                    )
-                    for bw in range(ceil(a), min(floor(c), limit) + 1):
-                        evaluate(bw)
-                    break
-
-            score_b = evaluate(b)
-            score_d = evaluate(d)
-
-            if self.minimize:
-                if score_b <= score_d:
-                    c = d
-                    d = b
-                    b = a + delta * np.abs(c - a)
-
-                else:
-                    a = b
-                    b = d
-                    d = c - delta * np.abs(c - a)
-
-                diff = np.abs(score_b - score_d)
-
+            if d in scores:
+                score_d = scores[d]
             else:
-                if score_b >= score_d:
-                    c = d
-                    d = b
-                    b = a + delta * np.abs(c - a)
-                else:
-                    a = b
-                    b = d
-                    d = c - delta * np.abs(c - a)
+                score_d, metric_d = self._score(X=X, y=y, bw=d)
+                if self.verbose:
+                    print(
+                        f"Bandwidth: {f'{d:.2f}'.rstrip('0').rstrip('.')}, "
+                        f"score: {score_d:.3f}"
+                    )
+                scores[d] = score_d
+                metrics[d] = metric_d
 
-                diff = np.abs(score_b - score_d)
+            # Keep the better probe and round the new one away from it.
+            move_left = score_b <= score_d if self.minimize else score_b >= score_d
+            if move_left:
+                c = d
+                d = b
+                b = a + delta * np.abs(c - a)
+                if not self.fixed:
+                    b = min(int(b), d - 1)
+                    if b < a:
+                        break
+            else:
+                a = b
+                b = d
+                d = c - delta * np.abs(c - a)
+                if not self.fixed:
+                    d = max(int(d), b + 1)
+                    if d > min(c, limit):
+                        break
 
+            diff = np.abs(score_b - score_d)
             iters += 1
 
         self.scores_ = pd.Series(scores)
