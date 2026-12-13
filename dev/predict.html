@@ -1570,6 +1570,9 @@
   --sklearn-color-fitted-level-1: #d4ebff;
   --sklearn-color-fitted-level-2: #b3dbfd;
   --sklearn-color-fitted-level-3: cornflowerblue;
+  /* Chosen to keep at least 3:1 contrast (WCAG 1.4.11) against every
+  background (in both light and dark themes). */
+  --sklearn-color-focus: #8f3ce0;
 }
 
 .sk-global.light {
@@ -1595,15 +1598,20 @@
   padding: 0;
 }
 
-.sk-global input.sk-hidden--visually {
-  border: 0;
-  clip-path: inset(100%);
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  padding: 0;
-  position: absolute;
-  width: 1px;
+/* The first selector is the scrollable container itself which is focusable. */
+.sk-global:focus-visible,
+.sk-global :focus-visible {
+  outline: 2px solid var(--sklearn-color-focus);
+  outline-offset: -2px;
+  border-radius: 0.25em;
+}
+
+/* Focus ring sits outside copy-paste icon.
+   The outline is repeated because notebooks sets it. We need
+   a more specific selector than the generic rule above. */
+.sk-global .copy-paste-icon:focus-visible {
+    outline: 2px solid var(--sklearn-color-focus);
+    outline-offset: 2px;
 }
 
 .sk-global div.sk-dashed-wrapped {
@@ -1701,35 +1709,42 @@ clickable and can be expanded/collapsed.
 }
 
 /* Toggleable label */
-.sk-global label.sk-toggleable__label {
+.sk-global summary.sk-toggleable__label {
   cursor: pointer;
-  display: flex;
+  text-align: center;
   width: 100%;
   margin-bottom: 0;
   padding: 0.5em;
   box-sizing: border-box;
-  text-align: center;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
 }
 
-.sk-global label.sk-toggleable__label .caption {
+.sk-global summary::marker {
+  color: var(--sklearn-color-icon)
+}
+
+.sk-global summary.sk-toggleable__label--no-marker {
+  list-style: none;
+}
+
+/* Lay out the label content (name + doc link) in a row next to the marker. */
+.sk-global summary.sk-toggleable__label .sk-toggleable__label-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-left: 0.5em;
+}
+
+/* Stack the estimator name/caption with flex, since they are spans.
+  <summary> only accepts phrasing content */
+.sk-global summary.sk-toggleable__label .sk-toggleable__label-name {
+  display: flex;
+  flex-direction: column;
+}
+
+.sk-global summary.sk-toggleable__label .caption {
   font-size: 0.6rem;
   font-weight: lighter;
   color: var(--sklearn-color-text-muted);
-}
-
-.sk-global label.sk-toggleable__label-arrow:before {
-  /* Arrow on the left of the label */
-  content: "▸";
-  float: left;
-  margin-right: 0.25em;
-  color: var(--sklearn-color-icon);
-}
-
-.sk-global label.sk-toggleable__label-arrow:hover:before {
-  color: var(--sklearn-color-text);
 }
 
 /* Toggleable content - dropdown */
@@ -1759,65 +1774,57 @@ clickable and can be expanded/collapsed.
   background-color: var(--sklearn-color-fitted-level-0);
 }
 
-.sk-global input.sk-toggleable__control:checked~div.sk-toggleable__content {
+.sk-global details[open] > div.sk-toggleable__content {
   /* Expand drop-down */
   display: block;
   width: 100%;
   overflow: visible;
 }
 
-.sk-global input.sk-toggleable__control:checked~label.sk-toggleable__label-arrow:before {
-  content: "▾";
-}
-
 /* Pipeline/ColumnTransformer-specific style */
 
-.sk-global div.sk-label input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-label details[open] > summary.sk-toggleable__label {
   color: var(--sklearn-color-text);
   background-color: var(--sklearn-color-unfitted-level-2);
 }
 
-.sk-global div.sk-label.fitted input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-label.fitted details[open] > summary.sk-toggleable__label {
   background-color: var(--sklearn-color-fitted-level-2);
 }
 
 /* Estimator-specific style */
 
 /* Colorize estimator box */
-.sk-global div.sk-estimator input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-estimator details[open] > summary.sk-toggleable__label {
   /* unfitted */
   background-color: var(--sklearn-color-unfitted-level-2);
 }
 
-.sk-global div.sk-estimator.fitted input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-estimator.fitted details[open] > summary.sk-toggleable__label {
   /* fitted */
   background-color: var(--sklearn-color-fitted-level-2);
 }
 
-.sk-global div.sk-label label.sk-toggleable__label,
+/* Estimator label */
+.sk-global div.sk-label summary.sk-toggleable__label,
 .sk-global div.sk-label label {
   /* The background is the default theme color */
   color: var(--sklearn-color-text-on-default-background);
+  font-family: monospace;
+  font-weight: bold;
+  line-height: 1.2em;
 }
 
 /* On hover, darken the color of the background */
-.sk-global div.sk-label:hover label.sk-toggleable__label {
+.sk-global div.sk-label:hover summary.sk-toggleable__label {
   color: var(--sklearn-color-text);
   background-color: var(--sklearn-color-unfitted-level-2);
 }
 
 /* Label box, darken color on hover, fitted */
-.sk-global div.sk-label.fitted:hover label.sk-toggleable__label.fitted {
+.sk-global div.sk-label.fitted:hover summary.sk-toggleable__label.fitted {
   color: var(--sklearn-color-text);
   background-color: var(--sklearn-color-fitted-level-2);
-}
-
-/* Estimator label */
-
-.sk-global div.sk-label label {
-  font-family: monospace;
-  font-weight: bold;
-  line-height: 1.2em;
 }
 
 .sk-global div.sk-label-container {
@@ -1871,7 +1878,7 @@ a:visited.sk-estimator-doc-link {
   text-align: center;
   /* unfitted */
   border: var(--sklearn-color-unfitted-level-3) 1pt solid;
-  color: var(--sklearn-color-unfitted-level-3);
+  color: var(--sklearn-color-text);
 }
 
 .sk-estimator-doc-link.fitted,
@@ -1880,14 +1887,15 @@ a:visited.sk-estimator-doc-link.fitted {
   /* fitted */
   background-color: var(--sklearn-color-fitted-level-0);
   border: var(--sklearn-color-fitted-level-3) 1pt solid;
-  color: var(--sklearn-color-fitted-level-3);
+  color: var(--sklearn-color-text);
 }
 
-/* On hover */
+/* On hover.
+   The descendant selectors are needed to outrank `a:link.sk-estimator-doc-link`
+   above, which is more specific than a bare `.sk-estimator-doc-link:hover`. */
 div.sk-estimator:hover .sk-estimator-doc-link:hover,
 .sk-estimator-doc-link:hover,
-div.sk-label-container:hover .sk-estimator-doc-link:hover,
-.sk-estimator-doc-link:hover {
+div.sk-label-container:hover .sk-estimator-doc-link:hover {
   /* unfitted */
   background-color: var(--sklearn-color-unfitted-level-3);
   border: var(--sklearn-color-fitted-level-0) 1pt solid;
@@ -1897,8 +1905,7 @@ div.sk-label-container:hover .sk-estimator-doc-link:hover,
 
 div.sk-estimator.fitted:hover .sk-estimator-doc-link.fitted:hover,
 .sk-estimator-doc-link.fitted:hover,
-div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
-.sk-estimator-doc-link.fitted:hover {
+div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover {
   /* fitted */
   background-color: var(--sklearn-color-fitted-level-3);
   border: var(--sklearn-color-fitted-level-0) 1pt solid;
@@ -1931,45 +1938,15 @@ div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
   border: var(--sklearn-color-fitted-level-3);
 }
 
-.sk-estimator-doc-link:hover span {
+.sk-estimator-doc-link:hover span,
+.sk-estimator-doc-link:focus-visible span {
   display: block;
 }
 
-/* "?"-specific style due to the `<a>` HTML tag */
-
-.sk-global a.estimator_doc_link {
-  float: right;
-  font-size: 1rem;
-  line-height: 1em;
-  font-family: monospace;
-  background-color: var(--sklearn-color-unfitted-level-0);
-  border-radius: 1rem;
-  height: 1rem;
-  width: 1rem;
-  text-decoration: none;
-  /* unfitted */
-  color: var(--sklearn-color-unfitted-level-1);
-  border: var(--sklearn-color-unfitted-level-1) 1pt solid;
-}
-
-.sk-global a.estimator_doc_link.fitted {
-  /* fitted */
-  background-color: var(--sklearn-color-fitted-level-0);
-  border: var(--sklearn-color-fitted-level-1) 1pt solid;
-  color: var(--sklearn-color-fitted-level-1);
-}
-
-/* On hover */
-.sk-global a.estimator_doc_link:hover {
-  /* unfitted */
-  background-color: var(--sklearn-color-unfitted-level-3);
-  color: var(--sklearn-color-background);
-  text-decoration: none;
-}
-
-.sk-global a.estimator_doc_link.fitted:hover {
-  /* fitted */
-  background-color: var(--sklearn-color-fitted-level-3);
+/* Focus ring round and outside of the small circular icon */
+.sk-global .sk-estimator-doc-link:focus-visible {
+  border-radius: 1em;
+  outline-offset: 1px;
 }
 
 .sk-top-container.sk-global {
@@ -2024,10 +2001,19 @@ div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
 /*
     `table td`is set in notebook with right text-align.
     We need to overwrite it.
+    Padding added here so params without a doc link look like params
+    with a link.
 */
 .estimator-table table td.param {
     text-align: left;
     position: relative;
+    padding: .5em;
+}
+
+/*
+    When the cell holds a link, the link brings its own padding
+*/
+.estimator-table table td.param:has(a.param-doc-link) {
     padding: 0;
 }
 
@@ -2046,11 +2032,6 @@ div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
     text-align: left !important;
 }
 
-.user-set td i,
-.default td i {
-    color: black;
-}
-
 td.fitted-att-type {
     white-space: preserve nowrap;
 }
@@ -2067,14 +2048,6 @@ a.param-doc-link:visited {
     color: inherit;
     display: block;
     padding: .5em;
-}
-
-@supports(anchor-name: --doc-link) {
-    a.param-doc-link,
-    a.param-doc-link:link,
-    a.param-doc-link:visited {
-    anchor-name: --doc-link;
-    }
 }
 
 /* "hack" to make the entire area of the cell containing the link clickable */
@@ -2118,7 +2091,9 @@ a.param-doc-link::before {
     border: thin solid var(--sklearn-color-fitted-level-3);
 }
 
-.param-doc-link:hover .param-doc-description {
+/* The tooltip is shown on hover and when the link takes keyboard focus. */
+.param-doc-link:hover .param-doc-description,
+.param-doc-link:focus .param-doc-description {
     display: block;
 }
 
@@ -2136,14 +2111,8 @@ a.param-doc-link::before {
     background-color: transparent;
 }
 
-.copy-paste-icon:focus-visible {
-    outline: 1px solid currentColor;
-    outline-offset: 1px;
-}
-
 .features {
   font-family: monospace;
-  cursor: pointer;
   background-color: var(--sklearn-color-unfitted-level-0);
   border: 1px dotted var(--sklearn-color-border-box);
   border-radius: .20em;
@@ -2157,13 +2126,15 @@ a.param-doc-link::before {
 
 .features summary {
   cursor: pointer;
-  display: flex;
   margin-bottom: 0;
   text-align: center;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
   padding: .25em;
+}
+
+.features summary .features-summary-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
 }
 
 .features details[open] > summary {
@@ -2175,15 +2146,6 @@ a.param-doc-link::before {
 .features.fitted details[open] > summary {
   background-color: var(--sklearn-color-fitted-level-2);
   border-radius: .20em 0 0 0;
-}
-
-.features details > summary .arrow::before {
-  content: "▸";
-  color: grey;
-}
-
-.features details[open] > summary .arrow::before {
-  content: "▾";
 }
 
 .features details:hover > summary {
@@ -2226,9 +2188,16 @@ a.param-doc-link::before {
   filter: grayscale(100%) opacity(60%);
 }
 
+/* The grayscale filter above also applies to the focus ring. Reset it.
+  The copy-paste buttons ring's style lives in estimator.css. */
+.features .copy-paste-icon:focus-visible {
+  filter: none;
+}
+
 .features .features-container table {
   width: 100%;
   margin: 0.01em;
+  table-layout: inherit;
 }
 
 .features .features-container table tr:nth-child(odd) {
@@ -2241,10 +2210,6 @@ a.param-doc-link::before {
 
 .features .features-container table tr:hover {
   background-color: #e0e0e0;
-}
-
-.features .features-container table {
-  table-layout: inherit;
 }
 
 .features .features-container table td {
@@ -2260,7 +2225,7 @@ a.param-doc-link::before {
   justify-content: center;
   margin-top: 0.5em;
 }
-</style><body><div id="sk-container-id-1" tabindex="0" class="sk-top-container sk-global"><div class="sk-text-repr-fallback"><pre>GWLogisticRegression(bandwidth=150, keep_models=True)</pre><b>In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook. <br />On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.</b></div><div class="sk-container" hidden><div class="sk-item"><div class="sk-estimator fitted sk-toggleable"><input class="sk-toggleable__control sk-hidden--visually sk-global" id="sk-estimator-id-1" type="checkbox" checked><label for="sk-estimator-id-1" class="sk-toggleable__label fitted sk-toggleable__label-arrow"><div><div>GWLogisticRegression</div></div><div><span class="sk-estimator-doc-link fitted">i<span>Fitted</span></span></div></label><div class="sk-toggleable__content fitted" data-param-prefix="">
+</style><body><div id="sk-container-id-1" tabindex="0" role="region" aria-label="GWLogisticRegression estimator diagram" class="sk-top-container sk-global"><div class="sk-text-repr-fallback"><pre>GWLogisticRegression(bandwidth=150, keep_models=True)</pre><b>In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook. <br />On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.</b></div><div class="sk-container" hidden><div class="sk-item"><div class="sk-estimator fitted sk-toggleable"><details class="sk-toggleable" open><summary class="sk-toggleable__label fitted"><span class="sk-toggleable__label-content"><span class="sk-toggleable__label-name"><span>GWLogisticRegression</span></span><span><span class="sk-estimator-doc-link fitted">i<span>Fitted</span></span></span></span></summary><div class="sk-toggleable__content fitted" data-param-prefix="">
         <div class="estimator-table">
             <details>
                 <summary>Parameters</summary>
@@ -2470,43 +2435,43 @@ a.param-doc-link::before {
                         </tr>
                         
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">aic_</a></td>
+           <td class="param">aic_</td>
            <td class="fitted-att-type">float64</td>
-           <td>980.4</td>
+           <td>1013</td>
 
 
        </tr>
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">aicc_</a></td>
+           <td class="param">aicc_</td>
            <td class="fitted-att-type">float64</td>
-           <td>1009</td>
+           <td>1042</td>
 
 
        </tr>
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">bic_</a></td>
+           <td class="param">bic_</td>
            <td class="fitted-att-type">float64</td>
-           <td>1553</td>
+           <td>1612</td>
 
 
        </tr>
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">effective_df_</a></td>
+           <td class="param">effective_df_</td>
            <td class="fitted-att-type">float64</td>
-           <td>114.2</td>
+           <td>118.7</td>
 
 
        </tr>
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">feature_names_in_</a></td>
+           <td class="param">feature_names_in_</td>
            <td class="fitted-att-type">ndarray[object](6,)</td>
            <td>[&#x27;HR70&#x27;,&#x27;HR80&#x27;,&#x27;HR90&#x27;,&#x27;HC60&#x27;,&#x27;HC70&#x27;,&#x27;HC80&#x27;]</td>
 
@@ -2515,26 +2480,26 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">hat_values_</a></td>
+           <td class="param">hat_values_</td>
            <td class="fitted-att-type">Series[float64](1270,)</td>
-           <td>13067    0.22...dtype: float64</td>
+           <td>48325    0.03...dtype: float64</td>
 
 
        </tr>
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">local_class_support_</a></td>
+           <td class="param">local_class_support_</td>
            <td class="fitted-att-type">Series[int64](1270,)</td>
-           <td>13067    2
-48..., dtype: int64</td>
+           <td>48325    2
+47..., dtype: int64</td>
 
 
        </tr>
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">local_coef_</a></td>
+           <td class="param">local_coef_</td>
            <td class="fitted-att-type">DataFrame</td>
            <td>           HR...s x 6 columns]</td>
 
@@ -2543,64 +2508,64 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">local_intercept_</a></td>
+           <td class="param">local_intercept_</td>
            <td class="fitted-att-type">Series[float64](1270,)</td>
-           <td>13067   -5.19...dtype: float64</td>
+           <td>48325   -2.29...dtype: float64</td>
 
 
        </tr>
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">log_likelihood_</a></td>
+           <td class="param">log_likelihood_</td>
            <td class="fitted-att-type">float64</td>
-           <td>-375</td>
+           <td>-386.7</td>
 
 
        </tr>
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">pred_</a></td>
+           <td class="param">pred_</td>
            <td class="fitted-att-type">Series[boolean](1270,)</td>
            <td>FIPS
-13067   ...dtype: boolean</td>
+48325   ...dtype: boolean</td>
 
 
        </tr>
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">pred_pooled_</a></td>
-           <td class="fitted-att-type">ndarray[bool](160050,)</td>
-           <td>[False, True,False,..., True, True,False]</td>
+           <td class="param">pred_pooled_</td>
+           <td class="fitted-att-type">ndarray[bool](165300,)</td>
+           <td>[False,False,False,..., True, True, True]</td>
 
 
        </tr>
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">prediction_rate_</a></td>
+           <td class="param">prediction_rate_</td>
            <td class="fitted-att-type">float64</td>
-           <td>0.8402</td>
+           <td>0.8677</td>
 
 
        </tr>
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">proba_</a></td>
+           <td class="param">proba_</td>
            <td class="fitted-att-type">DataFrame</td>
-           <td>             ...s x 2 columns]</td>
+           <td>          Fal...s x 2 columns]</td>
 
 
        </tr>
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">y_pooled_</a></td>
-           <td class="fitted-att-type">ndarray[bool](160050,)</td>
-           <td>[False, True,False,..., True,False,False]</td>
+           <td class="param">y_pooled_</td>
+           <td class="fitted-att-type">ndarray[bool](165300,)</td>
+           <td>[False,False,False,..., True, True, True]</td>
 
 
        </tr>
@@ -2609,7 +2574,7 @@ a.param-doc-link::before {
                 </table>
             </details>
         </div>
-    </div></div></div></div></div><script>/*  Authors: The scikit-learn developers
+    </div></details></div></div></div></div><script>/*  Authors: The scikit-learn developers
  SPDX-License-Identifier: BSD-3-Clause
 */
 
@@ -2689,12 +2654,15 @@ function copyFeatureNamesToClipboard(element) {
 
     navigator.clipboard.writeText(formattedText)
         .then(() => {
-            element.style.display = 'none';
-            element.parentElement.appendChild(copyMark);
+            /* Hide only the icon image: display none would remove the
+             * focused button and drop keyboard focus to the page body. */
+            element.style.backgroundImage = 'none';
+            element.appendChild(copyMark);
 
             setTimeout(() => {
                 copyMark.remove();
                 element.innerHTML = originalHTML;
+                element.style.backgroundImage = '';
                 element.style = originalStyle;
             }, 1000);
         })
@@ -2709,6 +2677,39 @@ function copyFeatureNamesToClipboard(element) {
         });
     return false;
 }
+
+/* Prevent keys pressed inside a diagram from triggering notebook actions
+ * (entering edit mode, moving the cell selection, scrolling the notebook).
+ * The listener is on `window` in the capture phase because the notebook
+ * processes its shortcuts on the document during capture, before any
+ * listener attached inside the page body would run.
+ */
+if (!window.skEstimatorKeydownGuard) {
+    window.skEstimatorKeydownGuard = true;
+    window.addEventListener('keydown', function(event) {
+        const container = event.target instanceof Element
+            ? event.target.closest('.sk-top-container') : null;
+        if (container === null) {
+            return;
+        }
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.stopPropagation();
+            /* Space only has a native action on summaries and buttons.
+             * Anywhere else its default is to scroll the notebook, which
+             * moves the focused element out of view. */
+            if (event.key === ' ' && !event.target.matches('summary, button')) {
+                event.preventDefault();
+            }
+        } else if (event.key === 'Escape') {
+            /* Step back out to the diagram itself, so the keyboard position
+             * stays inside it instead of dropping to the page body. */
+            event.target.blur();
+            container.focus();
+            event.stopPropagation();
+        }
+    }, true);
+}
+
 /**
  * Adapted from Skrub
  * https://github.com/skrub-data/skrub/blob/403466d1d5d4dc76a7ef569b3f8228db59a31dc3/skrub/_reporting/_data/templates/report.js#L789
@@ -2768,7 +2769,6 @@ function detectTheme(element) {
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-
 function forceTheme(elementId) {
     const estimatorElement = document.querySelector(`#${elementId}`);
     if (estimatorElement === null) {
@@ -2820,29 +2820,29 @@ forceTheme('sk-container-id-1');</script></body></div></div>
   </thead>
   <tbody>
     <tr>
-      <th>21137</th>
-      <td>0.499392</td>
-      <td>0.500608</td>
+      <th>48167</th>
+      <td>0.003525</td>
+      <td>0.996475</td>
     </tr>
     <tr>
-      <th>48249</th>
-      <td>0.554667</td>
-      <td>0.445333</td>
-    </tr>
-    <tr>
-      <th>47145</th>
-      <td>0.718488</td>
-      <td>0.281512</td>
-    </tr>
-    <tr>
-      <th>13045</th>
-      <td>0.292980</td>
-      <td>0.707020</td>
-    </tr>
-    <tr>
-      <th>12091</th>
+      <th>48381</th>
       <td>NaN</td>
       <td>NaN</td>
+    </tr>
+    <tr>
+      <th>48417</th>
+      <td>0.989249</td>
+      <td>0.010751</td>
+    </tr>
+    <tr>
+      <th>21123</th>
+      <td>0.828028</td>
+      <td>0.171972</td>
+    </tr>
+    <tr>
+      <th>01049</th>
+      <td>0.880474</td>
+      <td>0.119526</td>
     </tr>
     <tr>
       <th>...</th>
@@ -2850,29 +2850,29 @@ forceTheme('sk-container-id-1');</script></body></div></div>
       <td>...</td>
     </tr>
     <tr>
-      <th>21203</th>
-      <td>0.829352</td>
-      <td>0.170648</td>
+      <th>48303</th>
+      <td>NaN</td>
+      <td>NaN</td>
     </tr>
     <tr>
-      <th>54041</th>
-      <td>0.783426</td>
-      <td>0.216574</td>
+      <th>40131</th>
+      <td>0.954018</td>
+      <td>0.045982</td>
     </tr>
     <tr>
-      <th>47103</th>
-      <td>0.947631</td>
-      <td>0.052369</td>
+      <th>21075</th>
+      <td>0.338724</td>
+      <td>0.661276</td>
     </tr>
     <tr>
-      <th>48049</th>
-      <td>0.945305</td>
-      <td>0.054695</td>
+      <th>21225</th>
+      <td>0.848954</td>
+      <td>0.151046</td>
     </tr>
     <tr>
-      <th>13135</th>
-      <td>0.917504</td>
-      <td>0.082496</td>
+      <th>48433</th>
+      <td>NaN</td>
+      <td>NaN</td>
     </tr>
   </tbody>
 </table>
@@ -2889,7 +2889,7 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/2fc9718e70dcd5126f26d28dd964a3cb66c98c703c38587f9f30a636fd8ffdc7.png" src="_images/2fc9718e70dcd5126f26d28dd964a3cb66c98c703c38587f9f30a636fd8ffdc7.png" />
+<img alt="_images/e068adadc3e75e154890a26aad31ba3de7e178d7f1e7063517bf1d86b3384749.png" src="_images/e068adadc3e75e154890a26aad31ba3de7e178d7f1e7063517bf1d86b3384749.png" />
 </div>
 </div>
 <p>The missing values have been linked to models that were not fitted. You can check all of those visually by plotting the focal prediction.</p>
@@ -2902,7 +2902,7 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/bed485b380cd44342ff188fef3bfbe60858b2b58ab86c2c8fde88a028413a391.png" src="_images/bed485b380cd44342ff188fef3bfbe60858b2b58ab86c2c8fde88a028413a391.png" />
+<img alt="_images/a73bd537a19fe5a504f27c4dd7bda255e2e646b7d780e1cb3959738977192a47.png" src="_images/a73bd537a19fe5a504f27c4dd7bda255e2e646b7d780e1cb3959738977192a47.png" />
 </div>
 </div>
 <p>Filter it out and measure the performance on the left-out sample.</p>
@@ -2917,7 +2917,7 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.782258064516129
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.808
 </code></pre></div>
 </div>
 </div>
@@ -2969,29 +2969,29 @@ forceTheme('sk-container-id-1');</script></body></div></div>
   </thead>
   <tbody>
     <tr>
-      <th>21137</th>
-      <td>0.506073</td>
-      <td>0.493927</td>
+      <th>48167</th>
+      <td>0.004283</td>
+      <td>0.995717</td>
     </tr>
     <tr>
-      <th>48249</th>
-      <td>0.589740</td>
-      <td>0.410260</td>
+      <th>48381</th>
+      <td>0.899187</td>
+      <td>0.100813</td>
     </tr>
     <tr>
-      <th>47145</th>
-      <td>0.732805</td>
-      <td>0.267195</td>
+      <th>48417</th>
+      <td>0.952401</td>
+      <td>0.047599</td>
     </tr>
     <tr>
-      <th>13045</th>
-      <td>0.236039</td>
-      <td>0.763961</td>
+      <th>21123</th>
+      <td>0.821195</td>
+      <td>0.178805</td>
     </tr>
     <tr>
-      <th>12091</th>
-      <td>0.794113</td>
-      <td>0.205887</td>
+      <th>01049</th>
+      <td>0.829509</td>
+      <td>0.170491</td>
     </tr>
     <tr>
       <th>...</th>
@@ -2999,29 +2999,29 @@ forceTheme('sk-container-id-1');</script></body></div></div>
       <td>...</td>
     </tr>
     <tr>
-      <th>21203</th>
-      <td>0.814062</td>
-      <td>0.185938</td>
+      <th>48303</th>
+      <td>0.000066</td>
+      <td>0.999934</td>
     </tr>
     <tr>
-      <th>54041</th>
-      <td>0.801746</td>
-      <td>0.198254</td>
+      <th>40131</th>
+      <td>0.950576</td>
+      <td>0.049424</td>
     </tr>
     <tr>
-      <th>47103</th>
-      <td>0.940903</td>
-      <td>0.059097</td>
+      <th>21075</th>
+      <td>0.325377</td>
+      <td>0.674623</td>
     </tr>
     <tr>
-      <th>48049</th>
-      <td>0.900511</td>
-      <td>0.099489</td>
+      <th>21225</th>
+      <td>0.848135</td>
+      <td>0.151865</td>
     </tr>
     <tr>
-      <th>13135</th>
-      <td>0.899416</td>
-      <td>0.100584</td>
+      <th>48433</th>
+      <td>0.952389</td>
+      <td>0.047611</td>
     </tr>
   </tbody>
 </table>
@@ -3038,7 +3038,7 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/9a3523be7a7f164e5d466cce9f16af86b884755c19c19b33535f8019e9081d53.png" src="_images/9a3523be7a7f164e5d466cce9f16af86b884755c19c19b33535f8019e9081d53.png" />
+<img alt="_images/86cab7e19b65ff6512a66b7e6374c8c971ad6df19c8cba1e8c825a3dc776ccfe.png" src="_images/86cab7e19b65ff6512a66b7e6374c8c971ad6df19c8cba1e8c825a3dc776ccfe.png" />
 </div>
 </div>
 <p>This is one of the benefits of the ensemble prediction. Another is theoretical spatial robustness. Nevertheless, the actual metrics are typically very similar between the models.</p>
@@ -3052,7 +3052,7 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.8098591549295775
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.8169014084507042
 </code></pre></div>
 </div>
 </div>
@@ -3096,29 +3096,29 @@ forceTheme('sk-container-id-1');</script></body></div></div>
   </thead>
   <tbody>
     <tr>
-      <th>21137</th>
-      <td>0.503737</td>
-      <td>0.496263</td>
+      <th>48167</th>
+      <td>0.004937</td>
+      <td>0.995063</td>
     </tr>
     <tr>
-      <th>48249</th>
-      <td>0.566405</td>
-      <td>0.433595</td>
+      <th>48381</th>
+      <td>0.889995</td>
+      <td>0.110005</td>
     </tr>
     <tr>
-      <th>47145</th>
-      <td>0.700997</td>
-      <td>0.299003</td>
+      <th>48417</th>
+      <td>0.947770</td>
+      <td>0.052230</td>
     </tr>
     <tr>
-      <th>13045</th>
-      <td>0.276031</td>
-      <td>0.723969</td>
+      <th>21123</th>
+      <td>0.833102</td>
+      <td>0.166898</td>
     </tr>
     <tr>
-      <th>12091</th>
-      <td>0.743708</td>
-      <td>0.256292</td>
+      <th>01049</th>
+      <td>0.841386</td>
+      <td>0.158614</td>
     </tr>
     <tr>
       <th>...</th>
@@ -3126,29 +3126,29 @@ forceTheme('sk-container-id-1');</script></body></div></div>
       <td>...</td>
     </tr>
     <tr>
-      <th>21203</th>
-      <td>0.790877</td>
-      <td>0.209123</td>
+      <th>48303</th>
+      <td>0.008767</td>
+      <td>0.991233</td>
     </tr>
     <tr>
-      <th>54041</th>
-      <td>0.806637</td>
-      <td>0.193363</td>
+      <th>40131</th>
+      <td>0.934260</td>
+      <td>0.065740</td>
     </tr>
     <tr>
-      <th>47103</th>
-      <td>0.931241</td>
-      <td>0.068759</td>
+      <th>21075</th>
+      <td>0.325334</td>
+      <td>0.674666</td>
     </tr>
     <tr>
-      <th>48049</th>
-      <td>0.914417</td>
-      <td>0.085583</td>
+      <th>21225</th>
+      <td>0.832874</td>
+      <td>0.167126</td>
     </tr>
     <tr>
-      <th>13135</th>
-      <td>0.879673</td>
-      <td>0.120327</td>
+      <th>48433</th>
+      <td>0.286482</td>
+      <td>0.713518</td>
     </tr>
   </tbody>
 </table>
@@ -3165,7 +3165,7 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.795774647887324
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.8028169014084507
 </code></pre></div>
 </div>
 </div>
@@ -3224,6 +3224,9 @@ forceTheme('sk-container-id-1');</script></body></div></div>
   --sklearn-color-fitted-level-1: #d4ebff;
   --sklearn-color-fitted-level-2: #b3dbfd;
   --sklearn-color-fitted-level-3: cornflowerblue;
+  /* Chosen to keep at least 3:1 contrast (WCAG 1.4.11) against every
+  background (in both light and dark themes). */
+  --sklearn-color-focus: #8f3ce0;
 }
 
 .sk-global.light {
@@ -3249,15 +3252,20 @@ forceTheme('sk-container-id-1');</script></body></div></div>
   padding: 0;
 }
 
-.sk-global input.sk-hidden--visually {
-  border: 0;
-  clip-path: inset(100%);
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  padding: 0;
-  position: absolute;
-  width: 1px;
+/* The first selector is the scrollable container itself which is focusable. */
+.sk-global:focus-visible,
+.sk-global :focus-visible {
+  outline: 2px solid var(--sklearn-color-focus);
+  outline-offset: -2px;
+  border-radius: 0.25em;
+}
+
+/* Focus ring sits outside copy-paste icon.
+   The outline is repeated because notebooks sets it. We need
+   a more specific selector than the generic rule above. */
+.sk-global .copy-paste-icon:focus-visible {
+    outline: 2px solid var(--sklearn-color-focus);
+    outline-offset: 2px;
 }
 
 .sk-global div.sk-dashed-wrapped {
@@ -3355,35 +3363,42 @@ clickable and can be expanded/collapsed.
 }
 
 /* Toggleable label */
-.sk-global label.sk-toggleable__label {
+.sk-global summary.sk-toggleable__label {
   cursor: pointer;
-  display: flex;
+  text-align: center;
   width: 100%;
   margin-bottom: 0;
   padding: 0.5em;
   box-sizing: border-box;
-  text-align: center;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
 }
 
-.sk-global label.sk-toggleable__label .caption {
+.sk-global summary::marker {
+  color: var(--sklearn-color-icon)
+}
+
+.sk-global summary.sk-toggleable__label--no-marker {
+  list-style: none;
+}
+
+/* Lay out the label content (name + doc link) in a row next to the marker. */
+.sk-global summary.sk-toggleable__label .sk-toggleable__label-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-left: 0.5em;
+}
+
+/* Stack the estimator name/caption with flex, since they are spans.
+  <summary> only accepts phrasing content */
+.sk-global summary.sk-toggleable__label .sk-toggleable__label-name {
+  display: flex;
+  flex-direction: column;
+}
+
+.sk-global summary.sk-toggleable__label .caption {
   font-size: 0.6rem;
   font-weight: lighter;
   color: var(--sklearn-color-text-muted);
-}
-
-.sk-global label.sk-toggleable__label-arrow:before {
-  /* Arrow on the left of the label */
-  content: "▸";
-  float: left;
-  margin-right: 0.25em;
-  color: var(--sklearn-color-icon);
-}
-
-.sk-global label.sk-toggleable__label-arrow:hover:before {
-  color: var(--sklearn-color-text);
 }
 
 /* Toggleable content - dropdown */
@@ -3413,65 +3428,57 @@ clickable and can be expanded/collapsed.
   background-color: var(--sklearn-color-fitted-level-0);
 }
 
-.sk-global input.sk-toggleable__control:checked~div.sk-toggleable__content {
+.sk-global details[open] > div.sk-toggleable__content {
   /* Expand drop-down */
   display: block;
   width: 100%;
   overflow: visible;
 }
 
-.sk-global input.sk-toggleable__control:checked~label.sk-toggleable__label-arrow:before {
-  content: "▾";
-}
-
 /* Pipeline/ColumnTransformer-specific style */
 
-.sk-global div.sk-label input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-label details[open] > summary.sk-toggleable__label {
   color: var(--sklearn-color-text);
   background-color: var(--sklearn-color-unfitted-level-2);
 }
 
-.sk-global div.sk-label.fitted input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-label.fitted details[open] > summary.sk-toggleable__label {
   background-color: var(--sklearn-color-fitted-level-2);
 }
 
 /* Estimator-specific style */
 
 /* Colorize estimator box */
-.sk-global div.sk-estimator input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-estimator details[open] > summary.sk-toggleable__label {
   /* unfitted */
   background-color: var(--sklearn-color-unfitted-level-2);
 }
 
-.sk-global div.sk-estimator.fitted input.sk-toggleable__control:checked~label.sk-toggleable__label {
+.sk-global div.sk-estimator.fitted details[open] > summary.sk-toggleable__label {
   /* fitted */
   background-color: var(--sklearn-color-fitted-level-2);
 }
 
-.sk-global div.sk-label label.sk-toggleable__label,
+/* Estimator label */
+.sk-global div.sk-label summary.sk-toggleable__label,
 .sk-global div.sk-label label {
   /* The background is the default theme color */
   color: var(--sklearn-color-text-on-default-background);
+  font-family: monospace;
+  font-weight: bold;
+  line-height: 1.2em;
 }
 
 /* On hover, darken the color of the background */
-.sk-global div.sk-label:hover label.sk-toggleable__label {
+.sk-global div.sk-label:hover summary.sk-toggleable__label {
   color: var(--sklearn-color-text);
   background-color: var(--sklearn-color-unfitted-level-2);
 }
 
 /* Label box, darken color on hover, fitted */
-.sk-global div.sk-label.fitted:hover label.sk-toggleable__label.fitted {
+.sk-global div.sk-label.fitted:hover summary.sk-toggleable__label.fitted {
   color: var(--sklearn-color-text);
   background-color: var(--sklearn-color-fitted-level-2);
-}
-
-/* Estimator label */
-
-.sk-global div.sk-label label {
-  font-family: monospace;
-  font-weight: bold;
-  line-height: 1.2em;
 }
 
 .sk-global div.sk-label-container {
@@ -3525,7 +3532,7 @@ a:visited.sk-estimator-doc-link {
   text-align: center;
   /* unfitted */
   border: var(--sklearn-color-unfitted-level-3) 1pt solid;
-  color: var(--sklearn-color-unfitted-level-3);
+  color: var(--sklearn-color-text);
 }
 
 .sk-estimator-doc-link.fitted,
@@ -3534,14 +3541,15 @@ a:visited.sk-estimator-doc-link.fitted {
   /* fitted */
   background-color: var(--sklearn-color-fitted-level-0);
   border: var(--sklearn-color-fitted-level-3) 1pt solid;
-  color: var(--sklearn-color-fitted-level-3);
+  color: var(--sklearn-color-text);
 }
 
-/* On hover */
+/* On hover.
+   The descendant selectors are needed to outrank `a:link.sk-estimator-doc-link`
+   above, which is more specific than a bare `.sk-estimator-doc-link:hover`. */
 div.sk-estimator:hover .sk-estimator-doc-link:hover,
 .sk-estimator-doc-link:hover,
-div.sk-label-container:hover .sk-estimator-doc-link:hover,
-.sk-estimator-doc-link:hover {
+div.sk-label-container:hover .sk-estimator-doc-link:hover {
   /* unfitted */
   background-color: var(--sklearn-color-unfitted-level-3);
   border: var(--sklearn-color-fitted-level-0) 1pt solid;
@@ -3551,8 +3559,7 @@ div.sk-label-container:hover .sk-estimator-doc-link:hover,
 
 div.sk-estimator.fitted:hover .sk-estimator-doc-link.fitted:hover,
 .sk-estimator-doc-link.fitted:hover,
-div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
-.sk-estimator-doc-link.fitted:hover {
+div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover {
   /* fitted */
   background-color: var(--sklearn-color-fitted-level-3);
   border: var(--sklearn-color-fitted-level-0) 1pt solid;
@@ -3585,45 +3592,15 @@ div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
   border: var(--sklearn-color-fitted-level-3);
 }
 
-.sk-estimator-doc-link:hover span {
+.sk-estimator-doc-link:hover span,
+.sk-estimator-doc-link:focus-visible span {
   display: block;
 }
 
-/* "?"-specific style due to the `<a>` HTML tag */
-
-.sk-global a.estimator_doc_link {
-  float: right;
-  font-size: 1rem;
-  line-height: 1em;
-  font-family: monospace;
-  background-color: var(--sklearn-color-unfitted-level-0);
-  border-radius: 1rem;
-  height: 1rem;
-  width: 1rem;
-  text-decoration: none;
-  /* unfitted */
-  color: var(--sklearn-color-unfitted-level-1);
-  border: var(--sklearn-color-unfitted-level-1) 1pt solid;
-}
-
-.sk-global a.estimator_doc_link.fitted {
-  /* fitted */
-  background-color: var(--sklearn-color-fitted-level-0);
-  border: var(--sklearn-color-fitted-level-1) 1pt solid;
-  color: var(--sklearn-color-fitted-level-1);
-}
-
-/* On hover */
-.sk-global a.estimator_doc_link:hover {
-  /* unfitted */
-  background-color: var(--sklearn-color-unfitted-level-3);
-  color: var(--sklearn-color-background);
-  text-decoration: none;
-}
-
-.sk-global a.estimator_doc_link.fitted:hover {
-  /* fitted */
-  background-color: var(--sklearn-color-fitted-level-3);
+/* Focus ring round and outside of the small circular icon */
+.sk-global .sk-estimator-doc-link:focus-visible {
+  border-radius: 1em;
+  outline-offset: 1px;
 }
 
 .sk-top-container.sk-global {
@@ -3678,10 +3655,19 @@ div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
 /*
     `table td`is set in notebook with right text-align.
     We need to overwrite it.
+    Padding added here so params without a doc link look like params
+    with a link.
 */
 .estimator-table table td.param {
     text-align: left;
     position: relative;
+    padding: .5em;
+}
+
+/*
+    When the cell holds a link, the link brings its own padding
+*/
+.estimator-table table td.param:has(a.param-doc-link) {
     padding: 0;
 }
 
@@ -3700,11 +3686,6 @@ div.sk-label-container:hover .sk-estimator-doc-link.fitted:hover,
     text-align: left !important;
 }
 
-.user-set td i,
-.default td i {
-    color: black;
-}
-
 td.fitted-att-type {
     white-space: preserve nowrap;
 }
@@ -3721,14 +3702,6 @@ a.param-doc-link:visited {
     color: inherit;
     display: block;
     padding: .5em;
-}
-
-@supports(anchor-name: --doc-link) {
-    a.param-doc-link,
-    a.param-doc-link:link,
-    a.param-doc-link:visited {
-    anchor-name: --doc-link;
-    }
 }
 
 /* "hack" to make the entire area of the cell containing the link clickable */
@@ -3772,7 +3745,9 @@ a.param-doc-link::before {
     border: thin solid var(--sklearn-color-fitted-level-3);
 }
 
-.param-doc-link:hover .param-doc-description {
+/* The tooltip is shown on hover and when the link takes keyboard focus. */
+.param-doc-link:hover .param-doc-description,
+.param-doc-link:focus .param-doc-description {
     display: block;
 }
 
@@ -3790,14 +3765,8 @@ a.param-doc-link::before {
     background-color: transparent;
 }
 
-.copy-paste-icon:focus-visible {
-    outline: 1px solid currentColor;
-    outline-offset: 1px;
-}
-
 .features {
   font-family: monospace;
-  cursor: pointer;
   background-color: var(--sklearn-color-unfitted-level-0);
   border: 1px dotted var(--sklearn-color-border-box);
   border-radius: .20em;
@@ -3811,13 +3780,15 @@ a.param-doc-link::before {
 
 .features summary {
   cursor: pointer;
-  display: flex;
   margin-bottom: 0;
   text-align: center;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5em;
   padding: .25em;
+}
+
+.features summary .features-summary-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
 }
 
 .features details[open] > summary {
@@ -3829,15 +3800,6 @@ a.param-doc-link::before {
 .features.fitted details[open] > summary {
   background-color: var(--sklearn-color-fitted-level-2);
   border-radius: .20em 0 0 0;
-}
-
-.features details > summary .arrow::before {
-  content: "▸";
-  color: grey;
-}
-
-.features details[open] > summary .arrow::before {
-  content: "▾";
 }
 
 .features details:hover > summary {
@@ -3880,9 +3842,16 @@ a.param-doc-link::before {
   filter: grayscale(100%) opacity(60%);
 }
 
+/* The grayscale filter above also applies to the focus ring. Reset it.
+  The copy-paste buttons ring's style lives in estimator.css. */
+.features .copy-paste-icon:focus-visible {
+  filter: none;
+}
+
 .features .features-container table {
   width: 100%;
   margin: 0.01em;
+  table-layout: inherit;
 }
 
 .features .features-container table tr:nth-child(odd) {
@@ -3895,10 +3864,6 @@ a.param-doc-link::before {
 
 .features .features-container table tr:hover {
   background-color: #e0e0e0;
-}
-
-.features .features-container table {
-  table-layout: inherit;
 }
 
 .features .features-container table td {
@@ -3914,7 +3879,7 @@ a.param-doc-link::before {
   justify-content: center;
   margin-top: 0.5em;
 }
-</style><body><div id="sk-container-id-2" tabindex="0" class="sk-top-container sk-global"><div class="sk-text-repr-fallback"><pre>GWLinearRegression(bandwidth=150, keep_models=True)</pre><b>In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook. <br />On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.</b></div><div class="sk-container" hidden><div class="sk-item"><div class="sk-estimator fitted sk-toggleable"><input class="sk-toggleable__control sk-hidden--visually sk-global" id="sk-estimator-id-2" type="checkbox" checked><label for="sk-estimator-id-2" class="sk-toggleable__label fitted sk-toggleable__label-arrow"><div><div>GWLinearRegression</div></div><div><span class="sk-estimator-doc-link fitted">i<span>Fitted</span></span></div></label><div class="sk-toggleable__content fitted" data-param-prefix="">
+</style><body><div id="sk-container-id-2" tabindex="0" role="region" aria-label="GWLinearRegression estimator diagram" class="sk-top-container sk-global"><div class="sk-text-repr-fallback"><pre>GWLinearRegression(bandwidth=150, keep_models=True)</pre><b>In a Jupyter environment, please rerun this cell to show the HTML representation or trust the notebook. <br />On GitHub, the HTML representation is unable to render, please try loading this page with nbviewer.org.</b></div><div class="sk-container" hidden><div class="sk-item"><div class="sk-estimator fitted sk-toggleable"><details class="sk-toggleable" open><summary class="sk-toggleable__label fitted"><span class="sk-toggleable__label-content"><span class="sk-toggleable__label-name"><span>GWLinearRegression</span></span><span><span class="sk-estimator-doc-link fitted">i<span>Fitted</span></span></span></span></summary><div class="sk-toggleable__content fitted" data-param-prefix="">
         <div class="estimator-table">
             <details>
                 <summary>Parameters</summary>
@@ -4080,7 +4045,7 @@ a.param-doc-link::before {
                         </tr>
                         
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">RSS_</a></td>
+           <td class="param">RSS_</td>
            <td class="fitted-att-type">Series[float64](1270,)</td>
            <td>focal
 01001  ...dtype: float64</td>
@@ -4090,7 +4055,7 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">TSS_</a></td>
+           <td class="param">TSS_</td>
            <td class="fitted-att-type">Series[float64](1270,)</td>
            <td>37053    1733...dtype: float64</td>
 
@@ -4099,7 +4064,7 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">aic_</a></td>
+           <td class="param">aic_</td>
            <td class="fitted-att-type">float64</td>
            <td>6868</td>
 
@@ -4108,7 +4073,7 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">aicc_</a></td>
+           <td class="param">aicc_</td>
            <td class="fitted-att-type">float64</td>
            <td>6902</td>
 
@@ -4117,7 +4082,7 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">bic_</a></td>
+           <td class="param">bic_</td>
            <td class="fitted-att-type">float64</td>
            <td>7576</td>
 
@@ -4126,7 +4091,7 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">effective_df_</a></td>
+           <td class="param">effective_df_</td>
            <td class="fitted-att-type">float64</td>
            <td>136.6</td>
 
@@ -4135,7 +4100,7 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">feature_names_in_</a></td>
+           <td class="param">feature_names_in_</td>
            <td class="fitted-att-type">ndarray[object](6,)</td>
            <td>[&#x27;HR70&#x27;,&#x27;HR80&#x27;,&#x27;HR90&#x27;,&#x27;HC60&#x27;,&#x27;HC70&#x27;,&#x27;HC80&#x27;]</td>
 
@@ -4144,7 +4109,7 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">hat_values_</a></td>
+           <td class="param">hat_values_</td>
            <td class="fitted-att-type">Series[float64](1270,)</td>
            <td>37053    0.09...dtype: float64</td>
 
@@ -4153,7 +4118,7 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">local_coef_</a></td>
+           <td class="param">local_coef_</td>
            <td class="fitted-att-type">DataFrame</td>
            <td>           HR...s x 6 columns]</td>
 
@@ -4162,7 +4127,7 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">local_intercept_</a></td>
+           <td class="param">local_intercept_</td>
            <td class="fitted-att-type">Series[float64](1270,)</td>
            <td>37053    10.3...dtype: float64</td>
 
@@ -4171,7 +4136,7 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">local_r2_</a></td>
+           <td class="param">local_r2_</td>
            <td class="fitted-att-type">Series[float64](1270,)</td>
            <td>01001    0.46...dtype: float64</td>
 
@@ -4180,7 +4145,7 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">log_likelihood_</a></td>
+           <td class="param">log_likelihood_</td>
            <td class="fitted-att-type">float64</td>
            <td>-3296</td>
 
@@ -4189,7 +4154,7 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">pred_</a></td>
+           <td class="param">pred_</td>
            <td class="fitted-att-type">Series[float64](1270,)</td>
            <td>FIPS
 37053   ...dtype: float64</td>
@@ -4199,7 +4164,7 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">resid_</a></td>
+           <td class="param">resid_</td>
            <td class="fitted-att-type">Series[float64](1270,)</td>
            <td>FIPS
 37053   ...dtype: float64</td>
@@ -4209,7 +4174,7 @@ a.param-doc-link::before {
     
 
        <tr class="default">
-           <td class="param"><a class="param-doc-link" style="text-decoration:none;">y_bar_</a></td>
+           <td class="param">y_bar_</td>
            <td class="fitted-att-type">Series[float64](1270,)</td>
            <td>37053    17.4...dtype: float64</td>
 
@@ -4220,7 +4185,7 @@ a.param-doc-link::before {
                 </table>
             </details>
         </div>
-    </div></div></div></div></div><script>/*  Authors: The scikit-learn developers
+    </div></details></div></div></div></div><script>/*  Authors: The scikit-learn developers
  SPDX-License-Identifier: BSD-3-Clause
 */
 
@@ -4300,12 +4265,15 @@ function copyFeatureNamesToClipboard(element) {
 
     navigator.clipboard.writeText(formattedText)
         .then(() => {
-            element.style.display = 'none';
-            element.parentElement.appendChild(copyMark);
+            /* Hide only the icon image: display none would remove the
+             * focused button and drop keyboard focus to the page body. */
+            element.style.backgroundImage = 'none';
+            element.appendChild(copyMark);
 
             setTimeout(() => {
                 copyMark.remove();
                 element.innerHTML = originalHTML;
+                element.style.backgroundImage = '';
                 element.style = originalStyle;
             }, 1000);
         })
@@ -4320,6 +4288,39 @@ function copyFeatureNamesToClipboard(element) {
         });
     return false;
 }
+
+/* Prevent keys pressed inside a diagram from triggering notebook actions
+ * (entering edit mode, moving the cell selection, scrolling the notebook).
+ * The listener is on `window` in the capture phase because the notebook
+ * processes its shortcuts on the document during capture, before any
+ * listener attached inside the page body would run.
+ */
+if (!window.skEstimatorKeydownGuard) {
+    window.skEstimatorKeydownGuard = true;
+    window.addEventListener('keydown', function(event) {
+        const container = event.target instanceof Element
+            ? event.target.closest('.sk-top-container') : null;
+        if (container === null) {
+            return;
+        }
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.stopPropagation();
+            /* Space only has a native action on summaries and buttons.
+             * Anywhere else its default is to scroll the notebook, which
+             * moves the focused element out of view. */
+            if (event.key === ' ' && !event.target.matches('summary, button')) {
+                event.preventDefault();
+            }
+        } else if (event.key === 'Escape') {
+            /* Step back out to the diagram itself, so the keyboard position
+             * stays inside it instead of dropping to the page body. */
+            event.target.blur();
+            container.focus();
+            event.stopPropagation();
+        }
+    }, true);
+}
+
 /**
  * Adapted from Skrub
  * https://github.com/skrub-data/skrub/blob/403466d1d5d4dc76a7ef569b3f8228db59a31dc3/skrub/_reporting/_data/templates/report.js#L789
@@ -4378,7 +4379,6 @@ function detectTheme(element) {
     // Fallback to system preference
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
-
 
 function forceTheme(elementId) {
     const estimatorElement = document.querySelector(`#${elementId}`);
