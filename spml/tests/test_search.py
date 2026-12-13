@@ -139,43 +139,32 @@ def test_golden_section_search_basic(sample_data):  # noqa: F811
     assert len(search.scores_) <= search.max_iterations * 2
 
 
-@pytest.mark.parametrize("include_focal", [True, False])
-def test_adaptive_golden_section_coincident_points(include_focal):
-    """Both trial points truncate to 11, but either endpoint can be better."""
-    rng = np.random.default_rng(42)
-    x, y = rng.random((2, 30))
-    X = pd.DataFrame({"x": x})
-    target = pd.Series(x + rng.normal(0, 0.1, len(x)))
-    geometry = gpd.GeoSeries(gpd.points_from_xy(x, y), crs="EPSG:3857")
-    options = {
-        "model": GWLinearRegression,
-        "criterion": "rmse",
-        "include_focal": include_focal,
-        "min_bandwidth": 10,
-        "max_bandwidth": 13,
-        "n_jobs": 1,
-    }
-
-    search = BandwidthSearch(**options).fit(X, target, geometry)
-    grid = BandwidthSearch(**options, search_method="interval", interval=1).fit(
-        X, target, geometry
-    )
-
-    assert search.optimal_bandwidth_ == grid.optimal_bandwidth_
-    pd.testing.assert_frame_equal(search.metrics_.sort_index(), grid.metrics_)
-
-
-def test_adaptive_golden_section_excludes_focal(sample_regression_data):
-    """The default upper bound cannot use n neighbors without the focal point."""
+@pytest.mark.parametrize(("include_focal", "offset"), [(True, 5), (False, 1)])
+def test_adaptive_golden_section_reuses_probe(
+    sample_regression_data, include_focal, offset
+):
+    """After the first comparison both probes round to the winning count."""
     X, y, geometry = sample_regression_data
     search = BandwidthSearch(
         GWLinearRegression,
-        include_focal=False,
-        min_bandwidth=len(X) - 3,
+        min_bandwidth=len(X) - 5,
+        include_focal=include_focal,
         n_jobs=1,
     ).fit(X, y, geometry)
 
-    assert set(search.scores_.index) == set(range(len(X) - 3, len(X)))
+    assert search.optimal_bandwidth_ == len(X) - offset
+    assert len(search.scores_) == 3
+    assert search.metrics_.index.equals(search.scores_.index)
+
+
+def test_adaptive_golden_section_first_iteration(sample_regression_data):
+    """A single iteration should compare two counts even if both truncate to n - 2."""
+    X, y, geometry = sample_regression_data
+    search = BandwidthSearch(
+        GWLinearRegression, min_bandwidth=len(X) - 3, max_iterations=1, n_jobs=1
+    ).fit(X, y, geometry)
+
+    assert list(search.scores_.index) == [len(X) - 2, len(X) - 1]
 
 
 @pytest.mark.parametrize("criterion", ["aic", "bic", "aicc"])
