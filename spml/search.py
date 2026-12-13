@@ -9,10 +9,11 @@ from sklearn import metrics
 
 
 class BandwidthSearch:
-    """Bandwidth selection for geographically weighted estimators.
+    """Optimal bandwidth search for geographically weighted estimators.
 
-    Evaluates models at different bandwidths and selects the best bandwidth
-    among those tested according to the chosen ``criterion``.
+    Reports scores from multiple models with varying bandwidth and identifies
+    the optimal one.  When using golden section search, it minimizes (or
+    maximizes) the chosen ``criterion``.
 
     The search supports two broad families of models:
 
@@ -53,13 +54,14 @@ class BandwidthSearch:
         The number of jobs to run in parallel. ``-1`` means using all
         processors, by default ``-1``
     search_method : {"golden_section", "interval"}, optional
-        ``"golden_section"`` narrows the search range assuming the criterion
-        is unimodal within it. If the criterion has multiple local optima,
-        the search can miss the global optimum. Use ``"interval"`` to compare
-        every candidate on a specified grid, at the cost of fitting a model
-        for each candidate. By default ``"golden_section"``.
+        Method used to search for optimal bandwidth. When using
+        ``"golden_section"``, the Golden section optimization is used to find
+        the optimal bandwidth while attempting to minimize or maximise
+        ``criterion``. When using ``"interval"``, fits all models within the
+        specified bandwidths at a set interval without any attempt to optimize
+        the selection. By default ``"golden_section"``.
     criterion : str, optional
-        Criterion used to rank the evaluated bandwidths.
+        Criterion used to select the optimal bandwidth.
 
         Built-in special values:
 
@@ -107,7 +109,12 @@ class BandwidthSearch:
         linear/logistic models, columns ``"aicc"``, ``"aic"``, ``"bic"`` are
         always present; they are omitted for non-linear models.
     optimal_bandwidth_ : int | float
-        The best bandwidth among those evaluated in ``scores_``.
+        The optimal bandwidth found by the search method.
+
+    Notes
+    -----
+    Golden section search can miss the global minimum if the criterion has
+    multiple local minima over the bandwidth range.
 
     Examples
     --------
@@ -209,8 +216,8 @@ class BandwidthSearch:
 
         Notes
         -----
-        Selects the bandwidth with the lowest evaluated score if
-        ``minimize=True``, or the highest evaluated score otherwise.
+        The optimal bandwidth is selected as the index of the minimum score if
+        ``minimize=True``, otherwise as the index of the maximum score.
         """
         self.geometry = geometry
 
