@@ -111,6 +111,11 @@ class BandwidthSearch:
     optimal_bandwidth_ : int | float
         The optimal bandwidth found by the search method.
 
+    Notes
+    -----
+    Golden section search can miss the global minimum if the criterion has
+    multiple local minima over the bandwidth range.
+
     Examples
     --------
     Interval search over a small set of candidate bandwidths:
