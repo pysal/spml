@@ -157,6 +157,16 @@ def test_adaptive_golden_section_reuses_probe(
     assert search.metrics_.index.equals(search.scores_.index)
 
 
+def test_adaptive_golden_section_crossing_probes(sample_regression_data):
+    """The new probe at 61 crosses the retained 62 and must still be scored."""
+    X, y, geometry = sample_regression_data
+    search = BandwidthSearch(GWLinearRegression, min_bandwidth=25, n_jobs=1).fit(
+        X, y, geometry
+    )
+
+    assert search.optimal_bandwidth_ == 61
+
+
 def test_adaptive_golden_section_first_iteration(sample_regression_data):
     """A single iteration should compare two counts even if both truncate to n - 2."""
     X, y, geometry = sample_regression_data
