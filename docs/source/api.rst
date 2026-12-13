@@ -51,7 +51,7 @@ feature importance).
 Bandwidth search
 ----------------
 
-Tools to compare candidate bandwidths for geographically weighted models.
+Tooling to determine the optimal bandwidths of geographically weighted models.
 
 .. currentmodule:: spml.search
 .. autosummary::
