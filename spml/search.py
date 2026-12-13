@@ -391,23 +391,34 @@ class BandwidthSearch:
         if self.max_bandwidth:
             c = self.max_bandwidth
 
-        b = a + delta * np.abs(c - a)
-        d = c - delta * np.abs(c - a)
-
         if not self.fixed:
-            # Keep the initial probes distinct if two neighbor counts are available.
+            a = int(np.ceil(a))
             limit = (
                 len(self.geometry) if self._include_focal else len(self.geometry) - 1
             )
-            a = int(np.ceil(a))
-            b = max(a, int(b))
-            d = min(int(c), limit, max(int(d), b + 1))
+
+        b = a + delta * np.abs(c - a)
+        d = c - delta * np.abs(c - a)
+        move_left = False
 
         diff = 1.0e9
         iters = 0
         scores: dict[float | int, float] = {}
         metrics = {}
         while diff > tolerance and iters < self.max_iterations and a != np.inf:
+            if not self.fixed:
+                # Truncation can make the new probe cross the retained one.
+                b, d = sorted((int(b), int(d)))
+                if b == d:
+                    # Try the adjacent count in the search direction.
+                    if move_left and b - 1 >= a:
+                        b -= 1
+                    elif not move_left and d + 1 <= min(c, limit):
+                        d += 1
+                # With at most one interior count, cached probes can cycle.
+                if c - a <= 2 and b in scores and d in scores:
+                    break
+
             if b in scores:
                 score_b = scores[b]
             else:
@@ -432,24 +443,15 @@ class BandwidthSearch:
                 scores[d] = score_d
                 metrics[d] = metric_d
 
-            # Keep the better probe and round the new one away from it.
             move_left = score_b <= score_d if self.minimize else score_b >= score_d
             if move_left:
                 c = d
                 d = b
                 b = a + delta * np.abs(c - a)
-                if not self.fixed:
-                    b = min(int(b), d - 1)
-                    if b < a:
-                        break
             else:
                 a = b
                 b = d
                 d = c - delta * np.abs(c - a)
-                if not self.fixed:
-                    d = max(int(d), b + 1)
-                    if d > min(c, limit):
-                        break
 
             diff = np.abs(score_b - score_d)
             iters += 1
