@@ -17,10 +17,11 @@ import warnings
 
 import numpy
 import scipy
+from libpysal import kernels
 from packaging.version import Version
 from sklearn.utils import Bunch
 
-from ..validation._utils import KERNELS, _get_coords
+from ..validation._utils import LIBPYSAL_KERNEL_MAP, _get_coords
 
 _COMPACT_KERNELS = {"bisquare", "triangular", "uniform", "parabolic"}
 
@@ -180,8 +181,10 @@ def gearygram(
 
     if kernel is None:
         kernel = "uniform" if max_k is not None else "gaussian"
-    if kernel not in KERNELS:
-        raise ValueError(f"kernel must be one of {list(KERNELS)}, got {kernel!r}.")
+    if kernel not in LIBPYSAL_KERNEL_MAP:
+        raise ValueError(
+            f"kernel must be one of {list(LIBPYSAL_KERNEL_MAP)}, got {kernel!r}."
+        )
 
     coords = _get_coords(geometry)
     tree = KDTree(coords)
@@ -201,7 +204,7 @@ def gearygram(
             # adaptive bandwidth: k-th NN distance + epsilon keeps the
             # boundary neighbour just inside the kernel support
             bw = numpy.repeat(dists_k[:, k] * (1.0 + 1e-6), k)
-            weights = KERNELS[kernel](d_pairs / bw)
+            weights = kernels.kernel(d_pairs, bw, kernel=LIBPYSAL_KERNEL_MAP[kernel])
             C[k - 1] = _weighted_geary(Z, focal, neighbor, weights, p)
             n_pairs_arr[k - 1] = int((weights > 0).sum())
 
@@ -261,7 +264,7 @@ def gearygram(
         rows, cols, d = rows[ut], cols[ut], d[ut]
 
         for b, h in enumerate(bin_centers):
-            weights = KERNELS[kernel](d / h)
+            weights = kernels.kernel(d, h, kernel=LIBPYSAL_KERNEL_MAP[kernel])
             nz = weights > 0
             m = int(nz.sum())
             if m >= 2:
@@ -282,7 +285,9 @@ def gearygram(
         iu = numpy.triu_indices(n, k=1)
 
         for b, h in enumerate(bin_centers):
-            weights = KERNELS[kernel](dists / h)
+            weights = kernels.kernel(
+                dists, h, kernel=LIBPYSAL_KERNEL_MAP[kernel], taper=False
+            )
             nz = weights > 0
             m = int(nz.sum())
             if m >= 2:

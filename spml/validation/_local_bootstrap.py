@@ -10,13 +10,13 @@ References
 import geopandas as gpd
 import numpy as np
 import scipy
+from libpysal import kernels
 from packaging.version import Version
 from scipy.sparse import diags
 from sklearn.base import BaseEstimator
 from sklearn.utils import check_random_state
 
 from ._utils import (
-    KERNELS,
     LIBPYSAL_KERNEL_MAP,
     _get_coords,
     _idx_and_is_geo,
@@ -310,9 +310,10 @@ class LocalBootstrap(BaseEstimator):
             raise ValueError(
                 "Specify one of 'bandwidth' or 'k' for cross-geometry sampling."
             )
-        if self.kernel not in KERNELS:
+        if self.kernel not in LIBPYSAL_KERNEL_MAP:
             raise ValueError(
-                f"Unknown kernel '{self.kernel}'. Choose from: {sorted(KERNELS)}."
+                f"Unknown kernel '{self.kernel}'. "
+                f"Choose from: {sorted(LIBPYSAL_KERNEL_MAP)}."
             )
 
         X_coords = _get_coords(X)
@@ -384,7 +385,7 @@ class LocalBootstrap(BaseEstimator):
 
         # Adaptive bandwidth: distance to the k-th (farthest) neighbour
         bw = distances[:, -1:] + 1e-10
-        weights = KERNELS[self.kernel](distances / bw)  # (n_X, k)
+        weights = kernels.kernel(distances, bw, kernel=self.kernel)  # (n_X, k)
 
         row_sums = weights.sum(axis=1, keepdims=True)
         row_sums = np.where(row_sums == 0, 1.0, row_sums)
@@ -422,7 +423,7 @@ class LocalBootstrap(BaseEstimator):
             D = tree_X.sparse_distance_matrix(
                 tree_donor, max_distance=bandwidth, output_type="coo_matrix"
             )
-        data = KERNELS[self.kernel](D.data / bandwidth)
+        data = kernels.kernel(D.data, bandwidth, kernel=self.kernel)
         mask = data > 0
 
         from scipy.sparse import csr_array
