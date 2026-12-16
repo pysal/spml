@@ -144,6 +144,7 @@ html_theme_options = {
     "version_dropdown": True,
     "version_json": "https://pysal.org/spml/versions.json",
 }
+myst_enable_extensions = ["dollarmath"]
 nb_execution_mode = "cache"
 nb_execution_timeout = -1
 nb_kernel_rgx_aliases = {".*": "python3"}
