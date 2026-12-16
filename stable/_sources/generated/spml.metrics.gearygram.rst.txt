@@ -1,0 +1,6 @@
+﻿spml.metrics.gearygram
+======================
+
+.. currentmodule:: spml.metrics
+
+.. autofunction:: gearygram

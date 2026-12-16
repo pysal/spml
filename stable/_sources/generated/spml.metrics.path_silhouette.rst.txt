@@ -1,0 +1,6 @@
+﻿spml.metrics.path\_silhouette
+=============================
+
+.. currentmodule:: spml.metrics
+
+.. autofunction:: path_silhouette

@@ -1,0 +1,6 @@
+﻿spml.metrics.overlay\_entropy
+=============================
+
+.. currentmodule:: spml.metrics
+
+.. autofunction:: overlay_entropy

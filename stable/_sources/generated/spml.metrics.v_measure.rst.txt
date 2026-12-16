@@ -1,0 +1,6 @@
+﻿spml.metrics.v\_measure
+=======================
+
+.. currentmodule:: spml.metrics
+
+.. autofunction:: v_measure

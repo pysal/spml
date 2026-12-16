@@ -1,0 +1,6 @@
+﻿spml.metrics.area\_of\_applicability
+====================================
+
+.. currentmodule:: spml.metrics
+
+.. autofunction:: area_of_applicability

@@ -1,0 +1,6 @@
+﻿spml.metrics.areal\_entropy
+===========================
+
+.. currentmodule:: spml.metrics
+
+.. autofunction:: areal_entropy

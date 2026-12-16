@@ -1,0 +1,6 @@
+﻿spml.metrics.homogeneity
+========================
+
+.. currentmodule:: spml.metrics
+
+.. autofunction:: homogeneity

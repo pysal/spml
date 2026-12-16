@@ -1,0 +1,6 @@
+﻿spml.metrics.correlogram\_range
+===============================
+
+.. currentmodule:: spml.metrics
+
+.. autofunction:: correlogram_range
