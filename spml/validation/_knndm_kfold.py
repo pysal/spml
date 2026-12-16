@@ -2,8 +2,8 @@
 
 References
 ----------
-.. [1] Linnenbrink, J., Milà, C., Ludwig, M., and Meyer, H. (2024). kNNDM:
-       k-fold Nearest Neighbour Distance Matching Cross-Validation for map
+.. [1] Linnenbrink, J., Milà, C., Ludwig, M., and Meyer, H. (2024). kNNDM
+       CV: k-fold nearest-neighbour distance matching cross-validation for map
        accuracy estimation. *Geoscientific Model Development* 17, 5897-5912.
        https://doi.org/10.5194/gmd-17-5897-2024
 .. [2] Milà, C., Mateu, J., Pebesma, E., and Meyer, H. (2022). Nearest
@@ -198,33 +198,11 @@ class KNNDMKFold(BaseCrossValidator):
 
     Builds *n_splits* folds whose held-out-to-training distances resemble the
     distances from the prediction locations to the training data, so that
-    cross-validation mimics the task the model faces when it predicts the map
-    [1]_.  When the training points are spread like the prediction locations
-    this reduces to random k-fold; when they are clustered it yields spatially
-    grouped folds, with the degree of grouping chosen by the data.
-
-    The match is measured by the Wasserstein statistic W, the area between the
-    empirical CDFs of two nearest-neighbour distance (NND) samples:
-
-    - Ĝ_ij: distance from each prediction location to its nearest training
-      point, and
-    - Ĝ*_j: distance from each held-out point to its nearest point in the
-      other folds.
-
-    The algorithm follows ``CAST::knndm`` (geographic space):
-
-    1. A one-sided two-sample Kolmogorov-Smirnov test asks whether training
-       points are closer to each other (Ĝ_j) than prediction locations are to
-       training points (Ĝ_ij).  If not (``p >= ks_alpha``), random k-fold
-       folds are returned.
-    2. Otherwise the training coordinates are clustered into ``q`` clusters
-       for each ``q`` in a log-spaced grid from ``n_splits`` to ``n - 2``.
-    3. The clusters are ordered by the projection of their centroid on the
-       first principal component of the coordinates.  Clusters holding at
-       least ``n / n_splits`` points become folds of their own; the rest are
-       dealt round-robin over the remaining folds.
-    4. Candidates with a fold larger than ``max_fold_fraction * n`` are
-       discarded, and the candidate with the smallest W is kept.
+    cross-validation mimics the task the model faces when it predicts the map.
+    Method introduced by :cite:t:`linnenbrink2024`.  When the training points
+    are spread like the prediction locations this reduces to random k-fold;
+    when they are clustered it yields spatially grouped folds, with the degree
+    of grouping chosen by the data.
 
     Parameters
     ----------
@@ -236,9 +214,10 @@ class KNNDMKFold(BaseCrossValidator):
         locations are drawn with *sampler*.  Must be in the same projected
         coordinate system as the training data.
     n_splits : int, default 10
-        Number of folds.  [1]_ found that the *k* with the lowest W can still
-        give a poor accuracy estimate when it is very small, because too much
-        data is held out; they advise ``n_splits >= 4``.
+        Number of folds.  :cite:t:`linnenbrink2024` found that the *k* with
+        the lowest W can still give a poor accuracy estimate when it is very
+        small, because too much data is held out; they advise
+        ``n_splits >= 4``.
     clustering : {'hierarchical', 'kmeans'}, default 'hierarchical'
         How candidate clusterings are built.  ``'hierarchical'`` fits one
         Ward linkage and cuts it at every ``q``; it needs O(n²) memory.
@@ -252,7 +231,7 @@ class KNNDMKFold(BaseCrossValidator):
         strictly between ``1 / n_splits`` and 1.  Raising it can help when
         the training data are very strongly clustered.
     ks_alpha : float, default 0.05
-        Significance level of the clustering test in step 1.
+        Significance level of the clustering test (step 1 in Notes).
     sampler : point sampler, optional
         Used only when *prediction_points* is polygonal.  Any spml point
         sampler with a ``sample(geometry)`` method.  Defaults to
@@ -288,6 +267,30 @@ class KNNDMKFold(BaseCrossValidator):
 
     Notes
     -----
+    kNNDM extends the leave-one-out method of :cite:t:`mila2022` to *k* folds.
+    The match is measured by the Wasserstein statistic W, the area between the
+    empirical CDFs of two nearest-neighbour distance (NND) samples:
+
+    - Ĝ_ij: distance from each prediction location to its nearest training
+      point, and
+    - Ĝ*_j: distance from each held-out point to its nearest point in the
+      other folds.
+
+    The algorithm follows ``CAST::knndm`` (geographic space):
+
+    1. A one-sided two-sample Kolmogorov-Smirnov test asks whether training
+       points are closer to each other (Ĝ_j) than prediction locations are to
+       training points (Ĝ_ij).  If not (``p >= ks_alpha``), random k-fold
+       folds are returned.
+    2. Otherwise the training coordinates are clustered into ``q`` clusters
+       for each ``q`` in a log-spaced grid from ``n_splits`` to ``n - 2``.
+    3. The clusters are ordered by the projection of their centroid on the
+       first principal component of the coordinates.  Clusters holding at
+       least ``n / n_splits`` points become folds of their own; the rest are
+       dealt round-robin over the remaining folds.
+    4. Candidates with a fold larger than ``max_fold_fraction * n`` are
+       discarded, and the candidate with the smallest W is kept.
+
     Score the stacked out-of-fold predictions (e.g. with
     :func:`sklearn.model_selection.cross_val_predict`) rather than averaging
     per-fold scores: folds can be unbalanced, and the distance matching is
@@ -296,22 +299,14 @@ class KNNDMKFold(BaseCrossValidator):
     kNNDM cannot create distances the training data do not contain.  When
     the prediction area requires extrapolation far beyond the sample, Ĝ*_j
     will stay below Ĝ_ij; inspect :meth:`plot_nnd` before trusting the
-    result.  Cross-validation, adaptive or not, is a substitute for
-    design-based accuracy assessment from a probability sample, not a
-    replacement for it.
+    result.  When a probability sample of the prediction area is available,
+    design-based accuracy assessment is preferable to any cross-validation.
 
     Unlike CAST, only projected (Euclidean) coordinates are supported and
     feature-space matching is not implemented.  Results will not reproduce
     CAST's folds exactly (clustering ties, the sign of the principal
     component, k-means implementation and KS p-value details differ), but
     the procedure is the same.
-
-    References
-    ----------
-    .. [1] Linnenbrink, J., Milà, C., Ludwig, M., and Meyer, H. (2024).
-           kNNDM: k-fold Nearest Neighbour Distance Matching Cross-Validation
-           for map accuracy estimation. *Geoscientific Model Development* 17,
-           5897-5912. https://doi.org/10.5194/gmd-17-5897-2024
 
     Examples
     --------
