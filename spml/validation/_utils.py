@@ -101,13 +101,3 @@ def _assign_noise_to_nearest(coords, labels, noise_label, clusterer=None):
     new_labels = labels.copy()
     new_labels[noise_mask] = labels[non_noise_mask][idx.ravel()]
     return new_labels
-
-
-KERNELS: dict = {
-    "gaussian": lambda t: np.exp(-0.5 * t**2),
-    "exponential": lambda t: np.exp(-t),
-    "bisquare": lambda t: np.where(t < 1.0, (1.0 - t**2) ** 2, 0.0),
-    "triangular": lambda t: np.where(t < 1.0, 1.0 - t, 0.0),
-    "uniform": lambda t: np.where(t < 1.0, 1.0, 0.0),
-    "parabolic": lambda t: np.where(t < 1.0, 0.75 * (1.0 - t**2), 0.0),
-}

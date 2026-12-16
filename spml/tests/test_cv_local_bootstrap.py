@@ -396,6 +396,23 @@ def test_cross_reproducible(line_gdf, donor_gdf):
         numpy.testing.assert_array_equal(a["value"].values, b["value"].values)
 
 
+@pytest.mark.parametrize("params", [{"bandwidth": 3.0}, {"k": 3}])
+@pytest.mark.parametrize(
+    "kernel",
+    ["gaussian", "bisquare", "triangular", "uniform", "exponential", "parabolic"],
+)
+def test_all_kernels_donor(line_gdf, kernel, params):
+    donor = line_gdf.copy()
+    donor["geometry"] = donor.translate(xoff=0.25)
+    boots = list(
+        LocalBootstrap(n_bootstraps=5, kernel=kernel, random_state=0, **params).sample(
+            line_gdf, donor=donor
+        )
+    )
+    assert len(boots) == 5
+    assert all(len(b) == len(line_gdf) for b in boots)
+
+
 # -- coplanar --------------------------------------------------------------------
 
 
