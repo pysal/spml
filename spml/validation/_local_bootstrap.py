@@ -385,7 +385,9 @@ class LocalBootstrap(BaseEstimator):
 
         # Adaptive bandwidth: distance to the k-th (farthest) neighbour
         bw = distances[:, -1:] + 1e-10
-        weights = kernels.kernel(distances, bw, kernel=self.kernel)  # (n_X, k)
+        weights = kernels.kernel(
+            distances, bw, kernel=LIBPYSAL_KERNEL_MAP[self.kernel]
+        )  # (n_X, k)
 
         row_sums = weights.sum(axis=1, keepdims=True)
         row_sums = np.where(row_sums == 0, 1.0, row_sums)
@@ -423,7 +425,9 @@ class LocalBootstrap(BaseEstimator):
             D = tree_X.sparse_distance_matrix(
                 tree_donor, max_distance=bandwidth, output_type="coo_matrix"
             )
-        data = kernels.kernel(D.data, bandwidth, kernel=self.kernel)
+        data = kernels.kernel(
+            D.data, bandwidth, kernel=LIBPYSAL_KERNEL_MAP[self.kernel]
+        )
         mask = data > 0
 
         from scipy.sparse import csr_array
