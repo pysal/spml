@@ -1,0 +1,6 @@
+﻿spml.metrics.correlogram
+========================
+
+.. currentmodule:: spml.metrics
+
+.. autofunction:: correlogram

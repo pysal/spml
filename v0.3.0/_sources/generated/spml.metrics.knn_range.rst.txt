@@ -1,0 +1,6 @@
+﻿spml.metrics.knn\_range
+=======================
+
+.. currentmodule:: spml.metrics
+
+.. autofunction:: knn_range

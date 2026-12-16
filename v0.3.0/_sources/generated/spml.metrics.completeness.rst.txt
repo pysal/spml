@@ -1,0 +1,6 @@
+﻿spml.metrics.completeness
+=========================
+
+.. currentmodule:: spml.metrics
+
+.. autofunction:: completeness
