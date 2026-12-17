@@ -92,3 +92,10 @@ def test_errors(data):
         gearygram(np.ones(len(coords)), coords)
     with pytest.raises(ValueError, match="kernel must be"):
         gearygram(X[:, 0], coords, kernel="nope")
+
+
+def test_knn_colocated_no_nan():
+    coords = np.array([[0, 0], [0, 0], [1, 0], [2, 0], [3, 0], [4, 0]])
+    X = np.array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+    res = gearygram(X, coords, max_k=3)
+    assert np.all(np.isfinite(res.C))

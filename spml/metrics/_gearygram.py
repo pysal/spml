@@ -201,7 +201,10 @@ def gearygram(
             # adaptive bandwidth: k-th NN distance + epsilon keeps the
             # boundary neighbour just inside the kernel support
             bw = numpy.repeat(dists_k[:, k] * (1.0 + 1e-6), k)
-            weights = KERNELS[kernel](d_pairs / bw)
+            scaled = numpy.zeros_like(d_pairs)
+            numpy.divide(d_pairs, bw, out=scaled, where=bw > 0)
+            weights = KERNELS[kernel](scaled)
+
             C[k - 1] = _weighted_geary(Z, focal, neighbor, weights, p)
             n_pairs_arr[k - 1] = int((weights > 0).sum())
 
