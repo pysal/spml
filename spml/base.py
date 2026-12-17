@@ -22,6 +22,9 @@ __all__ = ["BaseClassifier", "BaseRegressor"]
 class _BaseModel(BaseEstimator):
     """Base class for geographically weighted models"""
 
+    # names in ``_model_kwargs`` managed by the class rather than by the user
+    _reserved_model_kwargs: frozenset[str] = frozenset()
+
     def __init__(
         self,
         model,
@@ -69,6 +72,69 @@ class _BaseModel(BaseEstimator):
         self.coplanar = coplanar
         self.verbose = verbose
         self._model_type: str | None = None
+
+    def get_params(self, deep: bool = True) -> dict[str, Any]:
+        """Get parameters for this estimator.
+
+        Parameters
+        ----------
+        deep : bool, default=True
+            If True, will return the parameters for this estimator and
+            contained subobjects that are estimators.
+
+        Returns
+        -------
+        dict
+            Parameter names mapped to their values, including the keyword arguments
+            passed to the local ``model``.
+        """
+        # scikit-learn ignores **kwargs when inspecting the signature of __init__
+        params = super().get_params(deep=deep)
+        for name, value in self._model_kwargs.items():
+            if name in self._reserved_model_kwargs:
+                continue
+            params[name] = value
+            if deep and hasattr(value, "get_params") and not isinstance(value, type):
+                params.update(
+                    (f"{name}__{key}", val) for key, val in value.get_params().items()
+                )
+        return params
+
+    def set_params(self, **params) -> "_BaseModel":
+        """Set the parameters of this estimator.
+
+        Parameters
+        ----------
+        **params : dict
+            Estimator parameters, including any keyword argument accepted by the
+            local ``model``.
+
+        Returns
+        -------
+        self
+            Estimator instance.
+        """
+        own = self._get_param_names()
+        accepted = set(inspect.signature(params.get("model", self.model)).parameters)
+        accepted |= set(self._model_kwargs)
+        accepted -= self._reserved_model_kwargs
+        model_kwargs = {
+            name: value
+            for name, value in params.items()
+            if name in accepted and name not in own
+        }
+        previous = self._model_kwargs
+        # Set these first so nested parameters resolve against the new values. The
+        # rest, including invalid names, is handled by scikit-learn.
+        self._model_kwargs = {**previous, **model_kwargs}
+        try:
+            super().set_params(
+                **{k: v for k, v in params.items() if k not in model_kwargs}
+            )
+        except Exception:
+            self._model_kwargs = previous
+            raise
+        return self
 
     def _validate_geometry(self, geometry):
         """Validate that geometry contains only Point geometries"""
