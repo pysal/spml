@@ -1,7 +1,10 @@
+import warnings
+
 import geopandas as gpd
 import numpy as np
 import pytest
 from scipy.spatial.distance import cdist
+from scipy.stats import wasserstein_distance
 from shapely.geometry import MultiPoint, Point, box
 from sklearn.cluster import KMeans
 from sklearn.linear_model import LinearRegression, Ridge
@@ -43,6 +46,18 @@ def test_nnd_train_matches_brute_force(uniform):
     np.testing.assert_allclose(mod._nnd_train(uniform), d.min(axis=1))
 
 
+def test_nnd_train_colocated_points(uniform):
+    # 20 locations occur twice and 5 of those four times
+    coords = np.vstack([uniform, uniform[:20], uniform[:5], uniform[:5]])
+    d = cdist(coords, coords)
+    np.fill_diagonal(d, np.inf)
+    nnd = mod._nnd_train(coords)
+    np.testing.assert_allclose(nnd, d.min(axis=1))
+    assert (nnd[:20] == 0).all()
+    assert (nnd[20:200] > 0).all()
+    assert (nnd[200:] == 0).all()
+
+
 def test_nnd_prediction_matches_brute_force(uniform):
     pred = _grid(10)
     np.testing.assert_allclose(
@@ -55,14 +70,6 @@ def test_nnd_cv_matches_brute_force(uniform):
     d = cdist(uniform, uniform)
     d[folds[:, None] == folds[None, :]] = np.inf  # same-fold pairs excluded
     np.testing.assert_allclose(mod._nnd_cv(uniform, folds), d.min(axis=1))
-
-
-def test_wasserstein_is_area_between_ecdfs():
-    a = np.array([0.0, 1.0, 3.0])
-    b = np.array([2.0, 2.0])
-    # F_a - F_b on [0,1): 1/3, [1,2): 2/3, [2,3): -1/3  -> area 1/3+2/3+1/3
-    assert mod._wasserstein(a, b) == pytest.approx(4 / 3)
-    assert mod._wasserstein(a, a) == 0
 
 
 def test_candidate_grid():
@@ -119,6 +126,21 @@ def test_uniform_sample_falls_back_to_random(uniform):
     assert sizes.max() - sizes.min() <= 1
 
 
+def test_training_points_as_prediction_points_warns(clustered):
+    cv = KNNDMKFold(clustered, n_splits=5, random_state=0)
+    with pytest.warns(UserWarning, match="coincides with a training point"):
+        cv.fit(clustered)
+    assert cv.method_ == "random"
+    assert (cv.nnd_prediction_ == 0).all()
+
+
+def test_partial_overlap_with_training_points_does_not_warn(clustered):
+    pred = np.vstack([clustered, _grid()])
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        KNNDMKFold(pred, n_splits=5, random_state=0).fit(clustered)
+
+
 @pytest.mark.parametrize("clustering", ["hierarchical", "kmeans"])
 def test_clustered_sample_beats_random_and_spatial_cv(clustered, clustering):
     pred = _grid()
@@ -131,9 +153,9 @@ def test_clustered_sample_beats_random_and_spatial_cv(clustered, clustering):
     nnd_pred = mod._nnd_prediction(clustered, pred)
 
     random_folds = np.random.default_rng(0).permutation(len(clustered)) % k
-    W_random = mod._wasserstein(mod._nnd_cv(clustered, random_folds), nnd_pred)
+    W_random = wasserstein_distance(mod._nnd_cv(clustered, random_folds), nnd_pred)
     spatial_folds = KMeans(k, n_init=10, random_state=0).fit(clustered).labels_
-    W_spatial = mod._wasserstein(mod._nnd_cv(clustered, spatial_folds), nnd_pred)
+    W_spatial = wasserstein_distance(mod._nnd_cv(clustered, spatial_folds), nnd_pred)
 
     assert W_random > cv.W_
     assert W_spatial + 1e-9 >= cv.W_
@@ -184,7 +206,7 @@ def test_attributes_consistent(clustered):
     assert cv.nnd_cv_.shape == (len(clustered),)
     assert cv.nnd_prediction_.shape == (len(pred),)
     np.testing.assert_allclose(cv.nnd_cv_, mod._nnd_cv(clustered, cv.fold_ids_))
-    assert pytest.approx(mod._wasserstein(cv.nnd_cv_, cv.nnd_prediction_)) == cv.W_
+    assert pytest.approx(wasserstein_distance(cv.nnd_cv_, cv.nnd_prediction_)) == cv.W_
 
 
 # -- inputs --------------------------------------------------------------------
@@ -240,14 +262,6 @@ def test_custom_sampler(clustered):
         DOMAIN, n_splits=5, sampler=PointSampler(n_samples=300, random_state=0)
     ).fit(clustered)
     assert cv.prediction_coords_.shape == (300, 2)
-
-
-def test_geographic_crs_rejected(clustered):
-    gdf = gpd.GeoDataFrame(
-        geometry=gpd.points_from_xy(*(clustered / 10).T), crs="EPSG:4326"
-    )
-    with pytest.raises(ValueError, match="geographic CRS"):
-        KNNDMKFold(_grid(), n_splits=5).fit(gdf)
 
 
 def test_crs_mismatch_rejected(clustered):

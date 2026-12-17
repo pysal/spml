@@ -23,7 +23,7 @@ from scipy.cluster.hierarchy import cut_tree, linkage
 from scipy.spatial import cKDTree
 from scipy.stats import ks_2samp, wasserstein_distance
 from sklearn.exceptions import ConvergenceWarning
-from sklearn.model_selection import BaseCrossValidator
+from sklearn.model_selection import BaseCrossValidator, KFold
 from sklearn.utils import check_random_state
 
 from ._point_samplers import PointSampler
@@ -41,6 +41,9 @@ def _nnd_train(coords):
     This is the sample behind Ĝ_j, the nearest-neighbour distance function of
     leave-one-out cross-validation.
     """
+    # With colocated points the first neighbour is not guaranteed to be self, so
+    # the indices are ambiguous.  The distances are not: both are then 0, which
+    # is the distance to the nearest other point.
     dist, _ = cKDTree(coords).query(coords, k=2, workers=-1)
     return dist[:, 1]
 
@@ -63,14 +66,6 @@ def _nnd_cv(coords, fold_ids):
         dist, _ = cKDTree(coords[~test]).query(coords[test], k=1, workers=-1)
         out[test] = dist
     return out
-
-
-def _wasserstein(a, b):
-    """Area between the empirical CDFs of *a* and *b* (the W statistic).
-
-    Equals ``twosamples::wass_stat(a, b, power = 1)`` as used by CAST.
-    """
-    return float(wasserstein_distance(a, b))
 
 
 # -- fold construction helpers -------------------------------------------------
@@ -133,13 +128,6 @@ def _merge_clusters(labels, scores, k):
     return cluster_fold[inverse]
 
 
-def _random_folds(n, k, rng):
-    """Balanced random k-fold assignment."""
-    fold_ids = numpy.empty(n, dtype=int)
-    fold_ids[rng.permutation(n)] = numpy.arange(n) % k
-    return fold_ids
-
-
 # -- input handling ------------------------------------------------------------
 
 
@@ -147,15 +135,6 @@ def _crs_of(obj):
     if isinstance(obj, gpd.GeoDataFrame | gpd.GeoSeries):
         return obj.crs
     return None
-
-
-def _check_projected(obj, name):
-    crs = _crs_of(obj)
-    if crs is not None and crs.is_geographic:
-        raise ValueError(
-            f"{name} has a geographic CRS ({crs.name}). KNNDMKFold uses "
-            "Euclidean distances; reproject to a projected CRS first."
-        )
 
 
 def _is_polygonal(obj):
@@ -212,7 +191,9 @@ class KNNDMKFold(BaseCrossValidator):
         ``(m, 2)`` coordinate array; every member of a MultiPoint counts as
         a location), or a polygonal prediction domain from which
         locations are drawn with *sampler*.  Must be in the same projected
-        coordinate system as the training data.
+        coordinate system as the training data.  Do not pass the training
+        locations themselves: every distance to match is then zero, and
+        random folds are returned with a warning.
     n_splits : int, default 10
         Number of folds.  :cite:t:`linnenbrink2024` found that the *k* with
         the lowest W can still give a poor accuracy estimate when it is very
@@ -302,8 +283,10 @@ class KNNDMKFold(BaseCrossValidator):
     result.  When a probability sample of the prediction area is available,
     design-based accuracy assessment is preferable to any cross-validation.
 
-    Unlike CAST, only projected (Euclidean) coordinates are supported and
-    feature-space matching is not implemented.  Results will not reproduce
+    All distances are Euclidean and a geographic CRS is not rejected, so
+    project the data first: longitude/latitude input would be measured in
+    degrees.  Unlike CAST, great-circle distances and feature-space
+    matching are not implemented.  Results will not reproduce
     CAST's folds exactly (clustering ties, the sign of the principal
     component, k-means implementation and KS p-value details differ), but
     the procedure is the same.
@@ -372,12 +355,15 @@ class KNNDMKFold(BaseCrossValidator):
         pp = self.prediction_points
         if pp is None:
             raise ValueError("prediction_points is required.")
-        _check_projected(pp, "prediction_points")
         crs_x, crs_p = _crs_of(X), _crs_of(pp)
         if crs_x is not None and crs_p is not None and crs_x != crs_p:
             raise ValueError("X and prediction_points must share the same CRS.")
 
         if _is_polygonal(pp):
+            # A polygon is a prediction *domain*, not a set of locations, so
+            # draw locations from it (as CAST does with its ``modeldomain``).
+            # The default below is only the sampler for that step; it does not
+            # stand in for missing prediction_points, which raise above.
             sampler = self.sampler
             if sampler is None:
                 sampler = PointSampler(
@@ -423,7 +409,6 @@ class KNNDMKFold(BaseCrossValidator):
         -------
         self
         """
-        _check_projected(X, "X")
         coords = _get_coords(X)
         if coords.shape[1] != 2:
             raise ValueError("KNNDMKFold needs two-dimensional coordinates.")
@@ -435,6 +420,15 @@ class KNNDMKFold(BaseCrossValidator):
         pred = self._prediction_coords(X, rng)
         nnd_train = _nnd_train(coords)
         nnd_pred = _nnd_prediction(coords, pred)
+        if (nnd_pred == 0).all():
+            warnings.warn(
+                "Every prediction location coincides with a training point, so "
+                "there are no prediction distances to match and the folds will be "
+                "random. Pass the locations or area where the model will be used "
+                "as prediction_points.",
+                UserWarning,
+                stacklevel=2,
+            )
 
         with warnings.catch_warnings():
             # exact p-value can fail to converge for large samples
@@ -444,10 +438,13 @@ class KNNDMKFold(BaseCrossValidator):
         self.prediction_coords_ = pred
         self.nnd_train_ = nnd_train
         self.nnd_prediction_ = nnd_pred
-        self.ks_pvalue_ = float(ks.pvalue)
+        self.ks_pvalue_ = ks.pvalue
 
         if ks.pvalue >= self.ks_alpha:
-            fold_ids = _random_folds(n, k, rng)
+            fold_ids = numpy.empty(n, dtype=int)
+            kfold = KFold(n_splits=k, shuffle=True, random_state=rng)
+            for fold, (_, test) in enumerate(kfold.split(coords)):
+                fold_ids[test] = fold
             nnd_cv = _nnd_cv(coords, fold_ids)
             self.method_ = "random"
             self.q_ = None
@@ -464,7 +461,7 @@ class KNNDMKFold(BaseCrossValidator):
                 W = numpy.nan
                 if valid:
                     cv = _nnd_cv(coords, folds)
-                    W = _wasserstein(cv, nnd_pred)
+                    W = wasserstein_distance(cv, nnd_pred)
                     if best is None or best[0] > W:
                         best = (W, q, folds, cv)
                 rows.append((q, W, valid))
@@ -482,7 +479,7 @@ class KNNDMKFold(BaseCrossValidator):
 
         self.fold_ids_ = fold_ids
         self.nnd_cv_ = nnd_cv
-        self.W_ = _wasserstein(nnd_cv, nnd_pred)
+        self.W_ = wasserstein_distance(nnd_cv, nnd_pred)
         return self
 
     def split(self, X, y=None, groups=None):
