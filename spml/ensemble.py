@@ -167,6 +167,9 @@ class GWRandomForestClassifier(BaseClassifier):
     dtype: boolean
     """
 
+    # out-of-bag scoring is always on, using a callback bound to the instance
+    _reserved_model_kwargs = frozenset({"oob_score"})
+
     def __init__(
         self,
         *,
@@ -651,6 +654,9 @@ class GWRandomForestRegressor(BaseRegressor):
     4     57140.26
     dtype: float64
     """
+
+    # out-of-bag scoring is always on, using a callback bound to the instance
+    _reserved_model_kwargs = frozenset({"oob_score"})
 
     def __init__(
         self,
