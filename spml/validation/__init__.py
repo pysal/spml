@@ -2,6 +2,7 @@ from ._ball_kfold import BallKFold
 from ._cell_stratified_kfold import CellStratifiedKFold
 from ._cluster_stratified_kfold import ClusterStratifiedKFold
 from ._hilbert_kfold import HilbertKFold
+from ._knndm_kfold import KNNDMKFold
 from ._leave_ball_out import LeaveBallOut
 from ._leave_cell_out import LeaveCellOut
 from ._leave_cluster_out import LeaveClusterOut
@@ -20,6 +21,7 @@ __all__ = [
     "CellStratifiedKFold",
     "ClusterStratifiedKFold",
     "HilbertKFold",
+    "KNNDMKFold",
     "BallKFold",
     "LeaveBallOut",
     "LeaveCellOut",

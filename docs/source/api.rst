@@ -76,6 +76,7 @@ Cross-validation splitters
    CellStratifiedKFold
    ClusterStratifiedKFold
    HilbertKFold
+   KNNDMKFold
    LeaveBallOut
    LeaveCellOut
    LeaveClusterOut
