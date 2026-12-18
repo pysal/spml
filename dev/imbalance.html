@@ -2617,7 +2617,7 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/7d02c5d7db8d9444332519ba7a215c91c5647d4052ecfe635eaf9e8b725e3c66.png" src="_images/7d02c5d7db8d9444332519ba7a215c91c5647d4052ecfe635eaf9e8b725e3c66.png" />
+<img alt="_images/63428d130a375c04dd58d026a5bf4d1468e36bd66d2698253f3d4263a392f841.png" src="_images/63428d130a375c04dd58d026a5bf4d1468e36bd66d2698253f3d4263a392f841.png" />
 </div>
 </div>
 <p>The local performance for such a model then looks like this.</p>
@@ -2630,7 +2630,7 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/18c970c08f33fbf473825c460616c7fab189dfb13076dcc7a301f35643e7e5fe.png" src="_images/18c970c08f33fbf473825c460616c7fab189dfb13076dcc7a301f35643e7e5fe.png" />
+<img alt="_images/fcfaddd1669cd90d4dc634a3440c780e3619857ed526d38756ef401074b6266b.png" src="_images/fcfaddd1669cd90d4dc634a3440c780e3619857ed526d38756ef401074b6266b.png" />
 </div>
 </div>
 <h2 id="adapting-the-allowed-proportion">Adapting the allowed proportion<a class="headerlink" href="#adapting-the-allowed-proportion" title="Link to this heading">¶</a></h2>
@@ -3839,7 +3839,7 @@ forceTheme('sk-container-id-2');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/53e264f333cccf196645c8e7255f7004774e9cee1f5a7492462f171da2663d8c.png" src="_images/53e264f333cccf196645c8e7255f7004774e9cee1f5a7492462f171da2663d8c.png" />
+<img alt="_images/19d979c7f55630d8e027025eb7f98f2729eef070e6b8493a85360bdf9f122336.png" src="_images/19d979c7f55630d8e027025eb7f98f2729eef070e6b8493a85360bdf9f122336.png" />
 </div>
 </div>
 <h2 id="undersampling">Undersampling<a class="headerlink" href="#undersampling" title="Link to this heading">¶</a></h2>
@@ -3861,10 +3861,6 @@ forceTheme('sk-container-id-2');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>/home/runner/micromamba/envs/py314-latest/lib/python3.14/site-packages/sklearn/ensemble/_forest.py:648: UserWarning: Some inputs do not have OOB scores. This probably means too few trees were used to compute any reliable OOB estimates.
-  warn(
-</code></pre></div>
-</div>
 <div class="output text_html"><style>.sk-global {
   /* Definition of color scheme common for light and dark mode */
   --sklearn-color-text: #000;
@@ -4775,7 +4771,7 @@ a.param-doc-link::before {
        <tr class="default">
            <td class="param">oob_pred_pooled_</td>
            <td class="fitted-att-type">ndarray[int64](1196,)</td>
-           <td>[1,0,1,...,0,0,0]</td>
+           <td>[1,0,1,...,1,0,0]</td>
 
 
        </tr>
@@ -4788,7 +4784,7 @@ a.param-doc-link::before {
  [0.],
  [0.],
  ...,
- [0.],
+ [1.],
  [0.],
  [1.]]</td>
 
@@ -5072,7 +5068,7 @@ forceTheme('sk-container-id-3');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/cf3296b56699f94c3efc1257440879eb367dc7902d52d856c4d0f0fd0c83ed95.png" src="_images/cf3296b56699f94c3efc1257440879eb367dc7902d52d856c4d0f0fd0c83ed95.png" />
+<img alt="_images/9878b637379af925a2b1625928201eb605484d0d61f861ce03ee57337b2f3e46.png" src="_images/9878b637379af925a2b1625928201eb605484d0d61f861ce03ee57337b2f3e46.png" />
 </div>
 </div>
 <p>Keep in mind that for models like this one, where we use only 25 observations in each local model, undersampling can have a severe efect on the model robustness in a negative way, as it may reduce the number of observations that are actually used by quite a lot. Use with caution and ideally in situations where you rely on a larger number of neighbors.</p>
