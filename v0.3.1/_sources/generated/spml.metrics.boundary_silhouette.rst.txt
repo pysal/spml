@@ -1,0 +1,6 @@
+﻿spml.metrics.boundary\_silhouette
+=================================
+
+.. currentmodule:: spml.metrics
+
+.. autofunction:: boundary_silhouette
