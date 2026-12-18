@@ -95,16 +95,21 @@ jobs:
           destination_dir: stable
           keep_files: false
 
+      - name: Checkout Github Pages
+        if: ${{ github.ref_type == 'tag' }}
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: gh-pages
+          path: gh-pages
+          persist-credentials: true
+
       - name: Update the versions switcher
         if: ${{ github.ref_type == 'tag' }}
+        working-directory: gh-pages
         run: |
-          git checkout gh-pages
-          git fetch
-          git pull
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python update_version_json.py --version ${GITHUB_REF_NAME}
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python update_version_json.py --version "$GITHUB_REF_NAME"
           git add versions.json
           git commit -m "Update versions switcher"
-          git push
-          git checkout main
+          git push origin HEAD:gh-pages
