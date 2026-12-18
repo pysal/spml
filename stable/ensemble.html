@@ -1736,18 +1736,6 @@
   warn(
 /home/runner/micromamba/envs/py314-latest/lib/python3.14/site-packages/sklearn/ensemble/_forest.py:648: UserWarning: Some inputs do not have OOB scores. This probably means too few trees were used to compute any reliable OOB estimates.
   warn(
-/home/runner/micromamba/envs/py314-latest/lib/python3.14/site-packages/sklearn/ensemble/_forest.py:648: UserWarning: Some inputs do not have OOB scores. This probably means too few trees were used to compute any reliable OOB estimates.
-  warn(
-/home/runner/micromamba/envs/py314-latest/lib/python3.14/site-packages/sklearn/ensemble/_forest.py:648: UserWarning: Some inputs do not have OOB scores. This probably means too few trees were used to compute any reliable OOB estimates.
-  warn(
-/home/runner/micromamba/envs/py314-latest/lib/python3.14/site-packages/sklearn/ensemble/_forest.py:648: UserWarning: Some inputs do not have OOB scores. This probably means too few trees were used to compute any reliable OOB estimates.
-  warn(
-/home/runner/micromamba/envs/py314-latest/lib/python3.14/site-packages/sklearn/ensemble/_forest.py:648: UserWarning: Some inputs do not have OOB scores. This probably means too few trees were used to compute any reliable OOB estimates.
-  warn(
-/home/runner/micromamba/envs/py314-latest/lib/python3.14/site-packages/sklearn/ensemble/_forest.py:648: UserWarning: Some inputs do not have OOB scores. This probably means too few trees were used to compute any reliable OOB estimates.
-  warn(
-/home/runner/micromamba/envs/py314-latest/lib/python3.14/site-packages/sklearn/ensemble/_forest.py:648: UserWarning: Some inputs do not have OOB scores. This probably means too few trees were used to compute any reliable OOB estimates.
-  warn(
 </code></pre></div>
 </div>
 <div class="output text_html"><style>.sk-global {
@@ -2660,7 +2648,7 @@ a.param-doc-link::before {
        <tr class="default">
            <td class="param">oob_pred_pooled_</td>
            <td class="fitted-att-type">ndarray[int64](177150,)</td>
-           <td>[0,1,1,...,1,0,1]</td>
+           <td>[0,0,0,...,1,0,0]</td>
 
 
        </tr>
@@ -2930,7 +2918,7 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.7646062658763759
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.7586790855207451
 </code></pre></div>
 </div>
 </div>
@@ -2944,7 +2932,7 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.7339768557719447
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.7334123624047417
 </code></pre></div>
 </div>
 </div>
@@ -2959,8 +2947,8 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>array([0.62666667, 0.66      , 0.64      , ..., 0.58666667, 0.68666667,
-       0.66      ], shape=(1412,))
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>array([0.66666667, 0.66      , 0.6       , ..., 0.57333333, 0.72666667,
+       0.68666667], shape=(1412,))
 </code></pre></div>
 </div>
 </div>
@@ -2974,7 +2962,7 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/b7792edd5eff9458cb0e7e2efe4e9bd7572133ffaad8c8e4ad5da824a994fe44.png" src="_images/b7792edd5eff9458cb0e7e2efe4e9bd7572133ffaad8c8e4ad5da824a994fe44.png" />
+<img alt="_images/50479a268dc160c4801686e301e550f459cbf2a9fd3daa3e3fc25bb1b97feaaa.png" src="_images/50479a268dc160c4801686e301e550f459cbf2a9fd3daa3e3fc25bb1b97feaaa.png" />
 </div>
 </div>
 <h3 id="feature-importance">Feature importance<a class="headerlink" href="#feature-importance" title="Link to this heading">¶</a></h3>
@@ -3015,48 +3003,48 @@ forceTheme('sk-container-id-1');</script></body></div></div>
   <tbody>
     <tr>
       <th>0</th>
-      <td>0.168269</td>
-      <td>0.170577</td>
-      <td>0.195084</td>
-      <td>0.231397</td>
-      <td>0.112171</td>
-      <td>0.122501</td>
+      <td>0.158389</td>
+      <td>0.172870</td>
+      <td>0.214569</td>
+      <td>0.221520</td>
+      <td>0.109464</td>
+      <td>0.123189</td>
     </tr>
     <tr>
       <th>1</th>
-      <td>0.180368</td>
-      <td>0.174571</td>
-      <td>0.198605</td>
-      <td>0.216744</td>
-      <td>0.108345</td>
-      <td>0.121367</td>
+      <td>0.180521</td>
+      <td>0.161088</td>
+      <td>0.216336</td>
+      <td>0.203559</td>
+      <td>0.113269</td>
+      <td>0.125227</td>
     </tr>
     <tr>
       <th>2</th>
-      <td>0.178366</td>
-      <td>0.161177</td>
-      <td>0.182204</td>
-      <td>0.246682</td>
-      <td>0.135127</td>
-      <td>0.096443</td>
+      <td>0.180059</td>
+      <td>0.148943</td>
+      <td>0.191746</td>
+      <td>0.247509</td>
+      <td>0.131410</td>
+      <td>0.100332</td>
     </tr>
     <tr>
       <th>3</th>
-      <td>0.170419</td>
-      <td>0.174000</td>
-      <td>0.174529</td>
-      <td>0.253545</td>
-      <td>0.113605</td>
-      <td>0.113902</td>
+      <td>0.179553</td>
+      <td>0.170082</td>
+      <td>0.184580</td>
+      <td>0.224684</td>
+      <td>0.125339</td>
+      <td>0.115763</td>
     </tr>
     <tr>
       <th>4</th>
-      <td>0.113724</td>
-      <td>0.160825</td>
-      <td>0.227798</td>
-      <td>0.227330</td>
-      <td>0.124996</td>
-      <td>0.145327</td>
+      <td>0.125005</td>
+      <td>0.170081</td>
+      <td>0.223584</td>
+      <td>0.220173</td>
+      <td>0.124635</td>
+      <td>0.136522</td>
     </tr>
     <tr>
       <th>...</th>
@@ -3069,48 +3057,48 @@ forceTheme('sk-container-id-1');</script></body></div></div>
     </tr>
     <tr>
       <th>1407</th>
-      <td>0.121579</td>
-      <td>0.176921</td>
-      <td>0.296049</td>
-      <td>0.229860</td>
-      <td>0.091609</td>
-      <td>0.083982</td>
+      <td>0.139545</td>
+      <td>0.185122</td>
+      <td>0.252186</td>
+      <td>0.260776</td>
+      <td>0.076263</td>
+      <td>0.086108</td>
     </tr>
     <tr>
       <th>1408</th>
-      <td>0.168324</td>
-      <td>0.149818</td>
-      <td>0.206116</td>
-      <td>0.256011</td>
-      <td>0.117131</td>
-      <td>0.102600</td>
+      <td>0.187955</td>
+      <td>0.167039</td>
+      <td>0.219521</td>
+      <td>0.225142</td>
+      <td>0.107601</td>
+      <td>0.092743</td>
     </tr>
     <tr>
       <th>1409</th>
-      <td>0.147085</td>
-      <td>0.189991</td>
-      <td>0.196345</td>
-      <td>0.208972</td>
-      <td>0.149711</td>
-      <td>0.107895</td>
+      <td>0.163739</td>
+      <td>0.168113</td>
+      <td>0.193405</td>
+      <td>0.217903</td>
+      <td>0.141914</td>
+      <td>0.114926</td>
     </tr>
     <tr>
       <th>1410</th>
-      <td>0.144794</td>
-      <td>0.194353</td>
-      <td>0.233671</td>
-      <td>0.193224</td>
-      <td>0.088712</td>
-      <td>0.145246</td>
+      <td>0.147350</td>
+      <td>0.217204</td>
+      <td>0.207262</td>
+      <td>0.180577</td>
+      <td>0.099713</td>
+      <td>0.147893</td>
     </tr>
     <tr>
       <th>1411</th>
-      <td>0.128137</td>
-      <td>0.177366</td>
-      <td>0.244266</td>
-      <td>0.211158</td>
-      <td>0.114203</td>
-      <td>0.124869</td>
+      <td>0.145040</td>
+      <td>0.175802</td>
+      <td>0.228960</td>
+      <td>0.221830</td>
+      <td>0.121849</td>
+      <td>0.106518</td>
     </tr>
   </tbody>
 </table>
@@ -3126,7 +3114,7 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/0d5ef0330b81e03532db07275421b6d8a6aae3819f3eb89aa2023973eebf7b22.png" src="_images/0d5ef0330b81e03532db07275421b6d8a6aae3819f3eb89aa2023973eebf7b22.png" />
+<img alt="_images/8c775293fee1ebd65dfdb4af8e809fe5326c54806dbc1c7943b2c06a69d67237.png" src="_images/8c775293fee1ebd65dfdb4af8e809fe5326c54806dbc1c7943b2c06a69d67237.png" />
 </div>
 </div>
 <p>You can compare all of this to values extracted from a global model, fitted alongside.</p>
@@ -3137,8 +3125,8 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>array([0.14538332, 0.14403953, 0.23062417, 0.26036504, 0.10714696,
-       0.11244098])
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>array([0.14628609, 0.14943701, 0.21748865, 0.26355857, 0.11174405,
+       0.11148563])
 </code></pre></div>
 </div>
 </div>
@@ -3150,12 +3138,12 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HR60    0.152745
-HR70    0.159720
-HR80    0.202408
-HR90    0.222919
-HC60    0.140938
-HC70    0.121270
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HR60    0.153401
+HR70    0.159141
+HR80    0.203000
+HR90    0.223290
+HC60    0.140236
+HC70    0.120932
 dtype: float64
 </code></pre></div>
 </div>
@@ -5763,7 +5751,7 @@ forceTheme('sk-container-id-3');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.7502116850127011
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.7544453852667231
 </code></pre></div>
 </div>
 </div>
@@ -5805,48 +5793,48 @@ forceTheme('sk-container-id-3');</script></body></div></div>
   <tbody>
     <tr>
       <th>0</th>
-      <td>0.146286</td>
-      <td>0.258026</td>
-      <td>0.186137</td>
-      <td>0.220900</td>
-      <td>0.092120</td>
-      <td>0.096531</td>
+      <td>0.151813</td>
+      <td>0.257196</td>
+      <td>0.186686</td>
+      <td>0.217807</td>
+      <td>0.086207</td>
+      <td>0.100290</td>
     </tr>
     <tr>
       <th>1</th>
-      <td>0.189281</td>
-      <td>0.180563</td>
-      <td>0.197154</td>
-      <td>0.233219</td>
-      <td>0.074079</td>
-      <td>0.125703</td>
+      <td>0.175057</td>
+      <td>0.187864</td>
+      <td>0.198355</td>
+      <td>0.231649</td>
+      <td>0.087416</td>
+      <td>0.119659</td>
     </tr>
     <tr>
       <th>2</th>
-      <td>0.242069</td>
-      <td>0.122916</td>
-      <td>0.181344</td>
-      <td>0.287781</td>
-      <td>0.061466</td>
-      <td>0.104424</td>
+      <td>0.232927</td>
+      <td>0.141467</td>
+      <td>0.168138</td>
+      <td>0.289195</td>
+      <td>0.083677</td>
+      <td>0.084596</td>
     </tr>
     <tr>
       <th>3</th>
-      <td>0.160663</td>
-      <td>0.197076</td>
-      <td>0.171251</td>
-      <td>0.260803</td>
-      <td>0.100281</td>
-      <td>0.109926</td>
+      <td>0.166904</td>
+      <td>0.201825</td>
+      <td>0.169301</td>
+      <td>0.262969</td>
+      <td>0.094015</td>
+      <td>0.104985</td>
     </tr>
     <tr>
       <th>4</th>
-      <td>0.071429</td>
-      <td>0.183874</td>
-      <td>0.255200</td>
-      <td>0.240829</td>
-      <td>0.094590</td>
-      <td>0.154078</td>
+      <td>0.071574</td>
+      <td>0.181912</td>
+      <td>0.251450</td>
+      <td>0.244739</td>
+      <td>0.102074</td>
+      <td>0.148251</td>
     </tr>
     <tr>
       <th>...</th>
@@ -5859,48 +5847,48 @@ forceTheme('sk-container-id-3');</script></body></div></div>
     </tr>
     <tr>
       <th>1407</th>
-      <td>0.119104</td>
-      <td>0.174262</td>
-      <td>0.381710</td>
-      <td>0.253959</td>
-      <td>0.034595</td>
-      <td>0.036370</td>
+      <td>0.123575</td>
+      <td>0.174794</td>
+      <td>0.381356</td>
+      <td>0.253205</td>
+      <td>0.033078</td>
+      <td>0.033992</td>
     </tr>
     <tr>
       <th>1408</th>
-      <td>0.230219</td>
-      <td>0.149210</td>
-      <td>0.277183</td>
-      <td>0.207908</td>
-      <td>0.089631</td>
-      <td>0.045850</td>
+      <td>0.233737</td>
+      <td>0.144990</td>
+      <td>0.282835</td>
+      <td>0.206286</td>
+      <td>0.086561</td>
+      <td>0.045592</td>
     </tr>
     <tr>
       <th>1409</th>
-      <td>0.109251</td>
-      <td>0.289366</td>
-      <td>0.257647</td>
-      <td>0.196923</td>
-      <td>0.077545</td>
-      <td>0.069268</td>
+      <td>0.111806</td>
+      <td>0.288957</td>
+      <td>0.252624</td>
+      <td>0.184986</td>
+      <td>0.081887</td>
+      <td>0.079739</td>
     </tr>
     <tr>
       <th>1410</th>
-      <td>0.122837</td>
-      <td>0.231673</td>
-      <td>0.264315</td>
-      <td>0.229597</td>
-      <td>0.029947</td>
-      <td>0.121631</td>
+      <td>0.122830</td>
+      <td>0.227591</td>
+      <td>0.264536</td>
+      <td>0.230185</td>
+      <td>0.031025</td>
+      <td>0.123834</td>
     </tr>
     <tr>
       <th>1411</th>
-      <td>0.070877</td>
-      <td>0.185565</td>
-      <td>0.327427</td>
-      <td>0.245734</td>
-      <td>0.115242</td>
-      <td>0.055154</td>
+      <td>0.072515</td>
+      <td>0.181696</td>
+      <td>0.328175</td>
+      <td>0.242894</td>
+      <td>0.112547</td>
+      <td>0.062173</td>
     </tr>
   </tbody>
 </table>
@@ -6814,13 +6802,13 @@ a.param-doc-link::before {
        <tr class="default">
            <td class="param">left_out_proba_</td>
            <td class="fitted-att-type">ndarray[float64](35430, 2)</td>
-           <td>[[0.58,0.42],
- [0.26,0.74],
- [0.56,0.44],
+           <td>[[0.93,0.07],
+ [0.91,0.09],
+ [0.  ,1.  ],
  ...,
- [0.99,0.01],
- [0.01,0.99],
- [0.  ,1.  ]]</td>
+ [0.91,0.09],
+ [0.97,0.03],
+ [0.99,0.01]]</td>
 
 
        </tr>
@@ -6829,7 +6817,7 @@ a.param-doc-link::before {
        <tr class="default">
            <td class="param">left_out_w_</td>
            <td class="fitted-att-type">ndarray[float64](35430,)</td>
-           <td>[0.02,0.5 ,0.13,...,0.55,0.11,0.95]</td>
+           <td>[0.09,0.26,0.03,...,0.76,0.97,0.07]</td>
 
 
        </tr>
@@ -6838,7 +6826,7 @@ a.param-doc-link::before {
        <tr class="default">
            <td class="param">left_out_y_</td>
            <td class="fitted-att-type">ndarray[bool](35430,)</td>
-           <td>[False,False, True,..., True, True, True]</td>
+           <td>[False, True, True,...,False,False, True]</td>
 
 
        </tr>
@@ -7100,7 +7088,7 @@ forceTheme('sk-container-id-4');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.7251764041772509
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.7266158622636184
 </code></pre></div>
 </div>
 </div>
@@ -8378,8 +8366,8 @@ dtype: float64
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>array([0.06574151, 0.10335993, 0.2051999 , 0.45866753, 0.10782134,
-       0.05920979])
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>array([0.06216768, 0.10365984, 0.20504723, 0.45846838, 0.11097557,
+       0.0596813 ])
 </code></pre></div>
 </div>
 </div>
