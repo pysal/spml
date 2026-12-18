@@ -1423,10 +1423,6 @@ Extracting 'guerry/guerry.prj' from '/home/runner/.cache/geodatasets/guerry.zip'
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>/home/runner/micromamba/envs/py314-latest/lib/python3.14/site-packages/sklearn/ensemble/_forest.py:648: UserWarning: Some inputs do not have OOB scores. This probably means too few trees were used to compute any reliable OOB estimates.
-  warn(
-</code></pre></div>
-</div>
 <div class="output text_html"><style>.sk-global {
   /* Definition of color scheme common for light and dark mode */
   --sklearn-color-text: #000;
@@ -2617,7 +2613,7 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/63428d130a375c04dd58d026a5bf4d1468e36bd66d2698253f3d4263a392f841.png" src="_images/63428d130a375c04dd58d026a5bf4d1468e36bd66d2698253f3d4263a392f841.png" />
+<img alt="_images/30ec3b82fe59f4257de795af4497f9bdc77a8103733f1b14e6576c810db1e160.png" src="_images/30ec3b82fe59f4257de795af4497f9bdc77a8103733f1b14e6576c810db1e160.png" />
 </div>
 </div>
 <p>The local performance for such a model then looks like this.</p>
@@ -2630,7 +2626,7 @@ forceTheme('sk-container-id-1');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/fcfaddd1669cd90d4dc634a3440c780e3619857ed526d38756ef401074b6266b.png" src="_images/fcfaddd1669cd90d4dc634a3440c780e3619857ed526d38756ef401074b6266b.png" />
+<img alt="_images/6fea7656d6b8d19f100a19e7174a5cc0d05cf73027959535ed2c4936c3358286.png" src="_images/6fea7656d6b8d19f100a19e7174a5cc0d05cf73027959535ed2c4936c3358286.png" />
 </div>
 </div>
 <h2 id="adapting-the-allowed-proportion">Adapting the allowed proportion<a class="headerlink" href="#adapting-the-allowed-proportion" title="Link to this heading">¶</a></h2>
@@ -3861,6 +3857,14 @@ forceTheme('sk-container-id-2');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>/home/runner/micromamba/envs/py314-latest/lib/python3.14/site-packages/sklearn/ensemble/_forest.py:648: UserWarning: Some inputs do not have OOB scores. This probably means too few trees were used to compute any reliable OOB estimates.
+  warn(
+/home/runner/micromamba/envs/py314-latest/lib/python3.14/site-packages/sklearn/ensemble/_forest.py:648: UserWarning: Some inputs do not have OOB scores. This probably means too few trees were used to compute any reliable OOB estimates.
+  warn(
+/home/runner/micromamba/envs/py314-latest/lib/python3.14/site-packages/sklearn/ensemble/_forest.py:648: UserWarning: Some inputs do not have OOB scores. This probably means too few trees were used to compute any reliable OOB estimates.
+  warn(
+</code></pre></div>
+</div>
 <div class="output text_html"><style>.sk-global {
   /* Definition of color scheme common for light and dark mode */
   --sklearn-color-text: #000;
@@ -4771,7 +4775,7 @@ a.param-doc-link::before {
        <tr class="default">
            <td class="param">oob_pred_pooled_</td>
            <td class="fitted-att-type">ndarray[int64](1196,)</td>
-           <td>[1,0,1,...,1,0,0]</td>
+           <td>[1,0,1,...,1,0,1]</td>
 
 
        </tr>
@@ -5068,7 +5072,7 @@ forceTheme('sk-container-id-3');</script></body></div></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="_images/9878b637379af925a2b1625928201eb605484d0d61f861ce03ee57337b2f3e46.png" src="_images/9878b637379af925a2b1625928201eb605484d0d61f861ce03ee57337b2f3e46.png" />
+<img alt="_images/35bfb9d34e848c76bc62c732c4ec90093ea97bb9ce35c4f36dfcbf49236cc777.png" src="_images/35bfb9d34e848c76bc62c732c4ec90093ea97bb9ce35c4f36dfcbf49236cc777.png" />
 </div>
 </div>
 <p>Keep in mind that for models like this one, where we use only 25 observations in each local model, undersampling can have a severe efect on the model robustness in a negative way, as it may reduce the number of observations that are actually used by quite a lot. Use with caution and ideally in situations where you rely on a larger number of neighbors.</p>
