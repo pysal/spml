@@ -59,6 +59,18 @@ Tooling to determine the optimal bandwidths of geographically weighted models.
 
    BandwidthSearch
 
+Preprocessing
+-------------
+
+Spatial feature engineering transformers for scikit-learn pipelines.
+
+.. currentmodule:: spml.preprocessing
+.. autosummary::
+   :toctree: generated/
+
+   KNeighborsFeatures
+   RadiusNeighborsFeatures
+
 Validation
 ----------
 
