@@ -1406,7 +1406,7 @@ class BaseClassifier(ClassifierMixin, _BaseModel):
         return (y_pred[mask] == y[mask]).mean()
 
 
-class BaseRegressor(_BaseModel, RegressorMixin):
+class BaseRegressor(RegressorMixin, _BaseModel):
     """Generic geographically weighted regression meta-estimator.
 
     This class wraps a scikit-learn-compatible *regressor class* and fits one local
