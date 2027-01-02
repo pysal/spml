@@ -2,7 +2,7 @@
 
 import pytest
 from sklearn import config_context
-from sklearn.base import clone
+from sklearn.base import clone, is_regressor
 from sklearn.ensemble import (
     BaggingRegressor,
     RandomForestClassifier,
@@ -19,6 +19,15 @@ from spml.ensemble import (
     GWRandomForestRegressor,
 )
 from spml.linear_model import GWLinearRegression, GWLogisticRegression
+
+
+@pytest.mark.parametrize(
+    "estimator",
+    [GWLinearRegression, GWRandomForestRegressor, GWGradientBoostingRegressor],
+)
+def test_regressor_identification(estimator):
+    """Scikit-learn recognizes geographically weighted regressors."""
+    assert is_regressor(estimator(bandwidth=20))
 
 
 @pytest.mark.parametrize(
